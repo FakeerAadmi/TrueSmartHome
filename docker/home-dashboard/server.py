@@ -216,6 +216,67 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/health":
             return self.send_json(200, {"ok": True})
 
+        if path == "/api/search":
+            from urllib.parse import parse_qs, quote
+            qs = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+            q = (qs.get("q", [""])[0] or "").strip()
+            ql = q.lower()
+            results = {"apps": [], "home": [], "zims": [], "web": []}
+            if not ql:
+                return self.send_json(200, results)
+
+            keywords = {
+                "wiki": "wikipedia encyclopedia offline hindi medical cooking gardening ifixit devdocs",
+                "read": "books ebooks pdfs manuals kavita reading library",
+                "pdf": "bentopdf merge split compress convert document",
+                "photos": "noodle gallery immich pictures videos",
+                "music": "navidrome songs audio streaming",
+                "draw": "excalidraw whiteboard sketch diagram",
+                "tools": "it-tools converters encoders utilities",
+                "chef": "cyberchef decode crypto hash",
+                "ha": "home assistant automation smart home",
+                "docs": "paperless documents receipts archive",
+                "dns": "adguard adblock dns",
+                "status": "uptime kuma monitor",
+                "metrics": "beszel cpu ram telemetry",
+                "docker": "portainer containers",
+            }
+            for s in SERVICES:
+                hay = f"{s['name']} {s['sub']} {keywords.get(s['id'], '')}".lower()
+                if ql in hay:
+                    results["apps"].append({"id": s["id"], "name": s["name"], "url": s["url"]})
+
+            home_actions = [
+                {"name": "Toggle Bedroom AC", "keywords": "ac air conditioner bedroom climate cool temp", "domain": "climate", "service": "toggle", "payload": {"entity_id": "climate.bedroom_air_conditioner"}},
+                {"name": "Clean Entire House (Vacuum)", "keywords": "vacuum dreame clean house floor", "domain": "switch", "service": "turn_on", "payload": {"entity_id": "switch.clean_entire_house"}},
+                {"name": "Clean Living Room", "keywords": "vacuum dreame clean living room", "domain": "switch", "service": "turn_on", "payload": {"entity_id": "switch.clean_living_room"}},
+                {"name": "Clean Bedroom", "keywords": "vacuum dreame clean bedroom", "domain": "switch", "service": "turn_on", "payload": {"entity_id": "switch.clean_bedroom"}},
+                {"name": "Return Vacuum to Dock", "keywords": "vacuum dreame dock charge", "domain": "script", "service": "turn_on", "payload": {"entity_id": "script.return_to_dock"}},
+                {"name": "Wake Lenovo Laptop", "keywords": "lenovo pc wake gaming computer", "domain": "switch", "service": "turn_on", "payload": {"entity_id": "switch.lenovo_l340_gaming_pc"}},
+                {"name": "Toggle TV", "keywords": "tv television media player", "domain": "media_player", "service": "toggle", "payload": {"entity_id": "media_player.tv"}},
+                {"name": "Pause AdGuard (5 min)", "keywords": "adguard dns pause adblock", "domain": "script", "service": "turn_on", "payload": {"entity_id": "script.adguard_pause_5m"}},
+                {"name": "Find Pixel Phone", "keywords": "find pixel phone ring", "domain": "script", "service": "turn_on", "payload": {"entity_id": "script.pixel_find_phone"}},
+            ]
+            for h in home_actions:
+                if ql in h["name"].lower() or ql in h["keywords"]:
+                    results["home"].append(h)
+
+            if os.path.isdir(ZIM_DIR):
+                for fname in sorted(os.listdir(ZIM_DIR)):
+                    if fname.endswith(".zim") and ql in fname.lower():
+                        slug = fname[:-4]
+                        pretty = slug.split("_")[0].replace(".stackexchange.com", " StackExchange").title()
+                        results["zims"].append({"name": pretty, "file": fname, "url": f"http://wiki.home.pi.local/viewer#{slug}"})
+
+            enc = quote(q)
+            results["web"] = [
+                {"name": f'Search "{q}" in Wikipedia', "url": f"http://wiki.home.pi.local/search?pattern={enc}"},
+                {"name": f'Search "{q}" in Reading', "url": f"http://read.home.pi.local/search?queryString={enc}"},
+                {"name": f'Search "{q}" in Photos', "url": f"http://photos.home.pi.local/search?query={enc}"},
+                {"name": f'Search "{q}" in Music', "url": f"http://music.home.pi.local/app/#/song?filter=%7B%22title%22%3A%22{enc}%22%7D"},
+            ]
+            return self.send_json(200, results)
+
         if path == "/api/alistair":
             with _cache_lock:
                 snap = dict(_overview_cache)

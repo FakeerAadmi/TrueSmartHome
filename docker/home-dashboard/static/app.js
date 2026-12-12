@@ -312,6 +312,65 @@ function initTheme() {
   });
 }
 
+let _searchTimer = null;
+
+async function runUniversalSearch(query) {
+  const box = document.getElementById("search-results");
+  if (!query) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  try {
+    const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    box.innerHTML = "";
+
+    for (const app of data.apps || []) {
+      const a = document.createElement("a");
+      a.className = "sr-row";
+      a.href = app.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.innerHTML = `<span>${app.name}</span><span class="sr-kind">App</span>`;
+      a.addEventListener("click", () => trackEvent("click", app.id));
+      box.appendChild(a);
+    }
+
+    for (const h of data.home || []) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sr-row";
+      btn.innerHTML = `<span>${h.name}</span><span class="sr-kind">Home</span>`;
+      btn.addEventListener("click", () => callHa(h.domain, h.service, h.payload));
+      box.appendChild(btn);
+    }
+
+    for (const z of (data.zims || []).slice(0, 4)) {
+      const a = document.createElement("a");
+      a.className = "sr-row";
+      a.href = z.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.innerHTML = `<span>${z.name}</span><span class="sr-kind">Offline Pack</span>`;
+      box.appendChild(a);
+    }
+
+    for (const w of data.web || []) {
+      const a = document.createElement("a");
+      a.className = "sr-row";
+      a.href = w.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.innerHTML = `<span>${w.name}</span><span class="sr-kind">Search</span>`;
+      box.appendChild(a);
+    }
+
+    box.classList.toggle("hidden", box.children.length === 0);
+  } catch (_) {}
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   initTheme();
   updateClock();
@@ -320,6 +379,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const searchInput = document.getElementById("search-input");
   searchInput.addEventListener("input", () => {
     if (lastOverview) renderApps(lastOverview);
+    clearTimeout(_searchTimer);
+    const q = searchInput.value.trim();
+    _searchTimer = setTimeout(() => runUniversalSearch(q), 90);
   });
 
   document.getElementById("search-form").addEventListener("submit", (e) => {

@@ -18,6 +18,15 @@ data class AlistairReply(
   val slipup: AlistairSlipup? = null,
 )
 
+data class SearchHit(
+  val title: String,
+  val kind: String,
+  val url: String? = null,
+  val haDomain: String? = null,
+  val haService: String? = null,
+  val haPayload: JSONObject? = null,
+)
+
 data class ServiceDef(
   val id: String,
   val name: String,
@@ -203,6 +212,59 @@ object HomeApiClient {
     client.newCall(req).execute().use { resp ->
       val body = JSONObject(resp.body?.string().orEmpty())
       return (resp.isSuccessful && body.optBoolean("ok", false)) to body.optString("error", "")
+    }
+  }
+
+  fun fetchUniversalSearch(query: String): List<SearchHit> {
+    if (query.isBlank()) return emptyList()
+    val base = resolveBaseUrl()
+    val enc = java.net.URLEncoder.encode(query, "UTF-8")
+    val req = Request.Builder().url("$base/api/search?q=$enc").get().build()
+    client.newCall(req).execute().use { resp ->
+      if (!resp.isSuccessful) return emptyList()
+      val root = JSONObject(resp.body?.string().orEmpty())
+      val out = mutableListOf<SearchHit>()
+
+      val apps = root.optJSONArray("apps")
+      if (apps != null) {
+        for (i in 0 until apps.length()) {
+          val o = apps.getJSONObject(i)
+          out.add(SearchHit(title = o.getString("name"), kind = "App", url = o.getString("url")))
+        }
+      }
+
+      val home = root.optJSONArray("home")
+      if (home != null) {
+        for (i in 0 until home.length()) {
+          val o = home.getJSONObject(i)
+          out.add(
+            SearchHit(
+              title = o.getString("name"),
+              kind = "Home",
+              haDomain = o.getString("domain"),
+              haService = o.getString("service"),
+              haPayload = o.optJSONObject("payload") ?: JSONObject(),
+            )
+          )
+        }
+      }
+
+      val zims = root.optJSONArray("zims")
+      if (zims != null) {
+        for (i in 0 until minOf(zims.length(), 4)) {
+          val o = zims.getJSONObject(i)
+          out.add(SearchHit(title = o.getString("name"), kind = "Offline Pack", url = o.getString("url")))
+        }
+      }
+
+      val web = root.optJSONArray("web")
+      if (web != null) {
+        for (i in 0 until web.length()) {
+          val o = web.getJSONObject(i)
+          out.add(SearchHit(title = o.getString("name"), kind = "Search", url = o.getString("url")))
+        }
+      }
+      return out
     }
   }
 

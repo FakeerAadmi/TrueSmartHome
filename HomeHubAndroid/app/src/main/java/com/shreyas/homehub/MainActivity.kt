@@ -143,6 +143,7 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
   var haConfigured by remember { mutableStateOf(false) }
   var haSummary by remember { mutableStateOf<HaSummary?>(null) }
   var query by remember { mutableStateOf("") }
+  var searchHits by remember { mutableStateOf<List<SearchHit>>(emptyList()) }
   var showHaDialog by remember { mutableStateOf(false) }
   var activeWebUrl by remember { mutableStateOf<String?>(null) }
   var clockText by remember { mutableStateOf("") }
@@ -212,6 +213,18 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
         if (haCfg) {
           runCatching { HomeApiClient.fetchHaSummary() }.onSuccess { haSummary = it }
         }
+      }
+    }
+  }
+
+  LaunchedEffect(query) {
+    val q = query.trim()
+    if (q.isEmpty()) {
+      searchHits = emptyList()
+    } else {
+      delay(90)
+      searchHits = withContext(Dispatchers.IO) {
+        runCatching { HomeApiClient.fetchUniversalSearch(q) }.getOrDefault(emptyList())
       }
     }
   }
@@ -375,6 +388,51 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
             fontSize = 12.sp,
             modifier = Modifier.align(Alignment.End).padding(end = 6.dp),
           )
+        }
+      }
+
+      if (searchHits.isNotEmpty()) {
+        item {
+          Surface(
+            color = glass,
+            shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, hairline),
+          ) {
+            Column(modifier = Modifier.padding(8.dp)) {
+              searchHits.forEach { hit ->
+                Row(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable {
+                      if (hit.url != null) {
+                        activeWebUrl = hit.url
+                      } else if (hit.haDomain != null && hit.haService != null) {
+                        scope.launch(Dispatchers.IO) {
+                          HomeApiClient.callHaService(hit.haDomain, hit.haService, hit.haPayload ?: JSONObject())
+                          delay(600)
+                          refreshData()
+                        }
+                      }
+                    }
+                    .padding(horizontal = 12.dp, vertical = 11.dp),
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Text(
+                    text = hit.title,
+                    color = textPrimary,
+                    fontFamily = JakartaSans,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(end = 10.dp),
+                  )
+                  Text(hit.kind, color = textMuted, fontFamily = JakartaSans, fontSize = 11.sp)
+                }
+              }
+            }
+          }
         }
       }
 
@@ -614,25 +672,15 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
                       ) {
                         Icon(app.icon, contentDescription = null, tint = textPrimary, modifier = Modifier.size(18.dp))
                       }
-                      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                          text = app.name,
-                          color = textPrimary,
-                          fontFamily = JakartaSans,
-                          fontSize = 14.sp,
-                          fontWeight = FontWeight.SemiBold,
-                          maxLines = 1,
-                          overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                          text = app.desc,
-                          color = textMuted,
-                          fontFamily = JakartaSans,
-                          fontSize = 12.sp,
-                          maxLines = 1,
-                          overflow = TextOverflow.Ellipsis,
-                        )
-                      }
+                      Text(
+                        text = app.name,
+                        color = textPrimary,
+                        fontFamily = JakartaSans,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                      )
                     }
                   }
                   if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
