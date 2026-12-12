@@ -7,6 +7,10 @@ const PRIMARY_APPS = {
   draw: { name: "Whiteboard", desc: "Quick sketches & notes" },
   tools: { name: "Utilities", desc: "Converters & everyday tools" },
   chef: { name: "CyberChef", desc: "Text & file decoding" },
+  birds: { name: "Bird ID", desc: "Field guide & plumage index" },
+  movies: { name: "Movies", desc: "Offline cinema & cast index" },
+  jokes: { name: "Jokes & Riddles", desc: "Puns, wit & brain teasers" },
+  facts: { name: "Did You Know", desc: "Curated offline trivia" },
 };
 
 const FOOTER_IDS = ["ha", "docs", "dns", "status", "metrics", "docker"];
@@ -20,6 +24,10 @@ const ICONS = {
   draw: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>`,
   tools: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
   chef: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4m8.5-12-5 16"/></svg>`,
+  birds: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/></svg>`,
+  movies: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20M2 8h5M2 16h5M17 8h5M17 16h5"/></svg>`,
+  jokes: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>`,
+  facts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>`,
 };
 
 let lastOverview = null;

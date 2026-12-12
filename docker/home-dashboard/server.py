@@ -13,6 +13,7 @@ import urllib.error
 import urllib.request
 
 import alistair
+import offline_dbs
 import theme_proxy
 
 mimetypes.add_type("font/woff2", ".woff2")
@@ -33,6 +34,10 @@ SERVICES = [
     {"id": "tools", "name": "IT-Tools", "sub": "tools.home.pi.local", "url": "http://tools.home.pi.local", "probe": "http://it-tools:80/", "category": "offline"},
     {"id": "chef", "name": "CyberChef", "sub": "chef.home.pi.local", "url": "http://chef.home.pi.local", "probe": "http://cyberchef:8000/", "category": "offline"},
     {"id": "draw", "name": "Excalidraw", "sub": "draw.home.pi.local", "url": "http://draw.home.pi.local", "probe": "http://excalidraw:80/", "category": "offline"},
+    {"id": "birds", "name": "Bird ID Index", "sub": "home.pi.local/almanac", "url": "/almanac.html#birds", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
+    {"id": "movies", "name": "Movie Database", "sub": "home.pi.local/almanac", "url": "/almanac.html#movies", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
+    {"id": "jokes", "name": "Jokes & Riddles", "sub": "home.pi.local/almanac", "url": "/almanac.html#jokes", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
+    {"id": "facts", "name": "Did You Know", "sub": "home.pi.local/almanac", "url": "/almanac.html#facts", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
     {"id": "photos", "name": "Noodle Gallery", "sub": "photos.home.pi.local", "url": "http://photos.home.pi.local", "probe": "http://gallery-server:2283/api/server/ping", "category": "media"},
     {"id": "music", "name": "Navidrome Music", "sub": "music.home.pi.local", "url": "http://music.home.pi.local", "probe": "http://192.168.10.100:4533/ping", "category": "media"},
     {"id": "ha", "name": "Home Assistant", "sub": "ha.home.pi.local", "url": "http://ha.home.pi.local", "probe": "http://192.168.10.100:8123/", "category": "infra"},
@@ -243,6 +248,36 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/health":
             return self.send_json(200, {"ok": True})
 
+        if path.startswith("/api/almanac/"):
+            from urllib.parse import parse_qs
+            qs = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+            arg = lambda k, d="": (qs.get(k, [d])[0] or d).strip()
+            ep = path[len("/api/almanac/"):]
+            if ep == "birds":
+                return self.send_json(200, offline_dbs.query_birds(
+                    DATA_DIR, q=arg("q"), region=arg("region"), size=arg("size"),
+                    habitat=arg("habitat"), color=arg("color"),
+                ))
+            if ep == "movies":
+                try:
+                    offset = int(arg("offset", "0"))
+                except ValueError:
+                    offset = 0
+                return self.send_json(200, offline_dbs.query_movies(
+                    DATA_DIR, q=arg("q"), genre=arg("genre"), sort=arg("sort", "rating"), offset=offset,
+                ))
+            if ep == "jokes":
+                return self.send_json(200, offline_dbs.query_jokes(
+                    DATA_DIR, q=arg("q"), kind=arg("kind", "all"), category=arg("category", "All"),
+                    random_one=arg("random") == "1",
+                ))
+            if ep == "facts":
+                return self.send_json(200, offline_dbs.query_facts(
+                    DATA_DIR, q=arg("q"), category=arg("category", "All"),
+                    random_one=arg("random") == "1",
+                ))
+            return self.send_json(404, {"error": "Unknown almanac endpoint"})
+
         if path == "/api/search":
             from urllib.parse import parse_qs, quote
             qs = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
@@ -265,6 +300,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "photos": "noodle gallery immich pictures videos",
                 "music": "navidrome songs audio streaming",
                 "draw": "excalidraw whiteboard sketch diagram",
+                "birds": "bird id ornithology plumage species india wildlife",
+                "movies": "movie film cinema imdb rating cast director",
+                "jokes": "jokes riddles humour humor puns",
+                "facts": "did you know trivia facts science psychology",
                 "tools": "it-tools converters encoders utilities",
                 "chef": "cyberchef decode crypto hash",
                 "ha": "home assistant automation smart home",

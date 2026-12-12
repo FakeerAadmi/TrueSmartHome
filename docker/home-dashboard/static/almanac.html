@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Offline Almanac</title>
+  <link rel="stylesheet" href="/almanac.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="title-block">
+        <a class="back-link" href="/">Home</a>
+        <h1 id="page-title">Bird ID Index</h1>
+        <p class="subtitle" id="page-subtitle">Field guide, plumage, calls, and habitats</p>
+      </div>
+
+      <div class="controls">
+        <form class="spotlight" id="almanac-search-form" role="search">
+          <svg class="spotlight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input
+            id="almanac-search"
+            type="search"
+            placeholder="Search..."
+            autocomplete="off"
+            aria-label="Search current database"
+          />
+        </form>
+
+        <button class="circle-btn" id="theme-toggle" type="button" title="Appearance" aria-label="Toggle appearance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="tab-bar" role="tablist" aria-label="Offline databases">
+      <button class="tab-pill active" data-tab="birds" type="button">Bird ID</button>
+      <button class="tab-pill" data-tab="movies" type="button">Movies</button>
+      <button class="tab-pill" data-tab="jokes" type="button">Jokes &amp; Riddles</button>
+      <button class="tab-pill" data-tab="facts" type="button">Did You Know</button>
+    </div>
+
+    <div class="filter-row" id="filter-row"></div>
+    <p class="count-line" id="count-line"></p>
+
+    <section class="glass-panel results-grid" id="results-grid"></section>
+
+    <div class="load-more-wrap hidden" id="load-more-wrap">
+      <button class="action-pill" id="load-more-btn" type="button">Show more</button>
+    </div>
+  </main>
+
+  <script src="/almanac.js" defer></script>
+</body>
+</html>
