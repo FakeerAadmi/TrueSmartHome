@@ -1,0 +1,378 @@
+clean_entire_house:
+  alias: "Clean Entire House"
+  icon: "mdi:home-sweep"
+  sequence:
+    - service: vacuum.start
+      target:
+        entity_id: vacuum.l10_prime
+  mode: restart
+
+clean_bedroom:
+  alias: "Clean Bedroom"
+  icon: "mdi:bed-outline"
+  sequence:
+    - service: dreame_vacuum.vacuum_clean_segment
+      target:
+        entity_id: vacuum.l10_prime
+      data:
+        segments: [1]
+  mode: restart
+
+clean_master_bedroom:
+  alias: "Clean Master Bedroom"
+  icon: "mdi:bed-king-outline"
+  sequence:
+    - service: dreame_vacuum.vacuum_clean_segment
+      target:
+        entity_id: vacuum.l10_prime
+      data:
+        segments: [2]
+  mode: restart
+
+clean_living_room:
+  alias: "Clean Living Room"
+  icon: "mdi:sofa-outline"
+  sequence:
+    - service: dreame_vacuum.vacuum_clean_segment
+      target:
+        entity_id: vacuum.l10_prime
+      data:
+        segments: [3]
+  mode: restart
+
+return_to_dock:
+  alias: "Dock Vacuum"
+  icon: "mdi:home-import-outline"
+  sequence:
+    - service: vacuum.return_to_base
+      target:
+        entity_id: vacuum.l10_prime
+  mode: restart
+
+# --- Pixel 8a Granular Remote Controls ---
+pixel_find_phone:
+  alias: "Find My Pixel"
+  icon: "mdi:cellphone-sound"
+  sequence:
+    - service: notify.pixel_8a
+      data:
+        message: "TTS"
+        data:
+          tts_text: "Find my Pixel alarm triggered from Home Assistant."
+          media_stream: "alarm_stream_max"
+          priority: "high"
+          ttl: 0
+  mode: single
+
+pixel_ringer_normal:
+  alias: "Pixel Ringer: Normal"
+  icon: "mdi:volume-high"
+  sequence:
+    - service: notify.pixel_8a
+      data:
+        message: "command_ringer_mode"
+        data:
+          command: "normal"
+  mode: single
+
+pixel_ringer_vibrate:
+  alias: "Pixel Ringer: Vibrate"
+  icon: "mdi:vibrate"
+  sequence:
+    - service: notify.pixel_8a
+      data:
+        message: "command_ringer_mode"
+        data:
+          command: "vibrate"
+  mode: single
+
+pixel_ringer_silent:
+  alias: "Pixel Ringer: Silent"
+  icon: "mdi:volume-off"
+  sequence:
+    - service: notify.pixel_8a
+      data:
+        message: "command_ringer_mode"
+        data:
+          command: "silent"
+  mode: single
+
+pixel_dnd_on:
+  alias: "Pixel DND: On"
+  icon: "mdi:minus-circle-outline"
+  sequence:
+    - service: notify.pixel_8a
+      data:
+        message: "command_dnd"
+        data:
+          command: "priority_only"
+  mode: single
+
+pixel_dnd_off:
+  alias: "Pixel DND: Off"
+  icon: "mdi:minus-circle-off-outline"
+  sequence:
+    - service: notify.pixel_8a
+      data:
+        message: "command_dnd"
+        data:
+          command: "off"
+  mode: single
+
+pixel_refresh_sensors:
+  alias: "Refresh Pixel Sensors"
+  icon: "mdi:refresh"
+  sequence:
+    - service: notify.pixel_8a
+      data:
+        message: "command_update_sensors"
+  mode: single
+
+# --- Fire TV D-Pad & App Launchers ---
+tv_nav_up:
+  alias: "TV Up"
+  icon: "mdi:chevron-up"
+  sequence:
+    - service: remote.send_command
+      target:
+        entity_id: remote.tv
+      data:
+        command: "DPAD_UP"
+
+tv_nav_down:
+  alias: "TV Down"
+  icon: "mdi:chevron-down"
+  sequence:
+    - service: remote.send_command
+      target:
+        entity_id: remote.tv
+      data:
+        command: "DPAD_DOWN"
+
+tv_nav_left:
+  alias: "TV Left"
+  icon: "mdi:chevron-left"
+  sequence:
+    - service: remote.send_command
+      target:
+        entity_id: remote.tv
+      data:
+        command: "DPAD_LEFT"
+
+tv_nav_right:
+  alias: "TV Right"
+  icon: "mdi:chevron-right"
+  sequence:
+    - service: remote.send_command
+      target:
+        entity_id: remote.tv
+      data:
+        command: "DPAD_RIGHT"
+
+tv_nav_select:
+  alias: "TV Select"
+  icon: "mdi:circle-outline"
+  sequence:
+    - service: remote.send_command
+      target:
+        entity_id: remote.tv
+      data:
+        command: "DPAD_CENTER"
+
+tv_nav_back:
+  alias: "TV Back"
+  icon: "mdi:arrow-left"
+  sequence:
+    - service: remote.send_command
+      target:
+        entity_id: remote.tv
+      data:
+        command: "BACK"
+
+tv_nav_home:
+  alias: "TV Home"
+  icon: "mdi:home"
+  sequence:
+    - service: remote.send_command
+      target:
+        entity_id: remote.tv
+      data:
+        command: "HOME"
+
+tv_launch_moonlight:
+  alias: "Launch Moonlight (+ Wake PC)"
+  icon: "mdi:gamepad-variant"
+  sequence:
+    - service: switch.turn_on
+      target:
+        entity_id: switch.lenovo_l340_gaming_pc
+    - service: androidtv.adb_command
+      target:
+        entity_id: media_player.tv
+      data:
+        command: "am start -n com.limelight/.PcView"
+
+tv_launch_youtube:
+  alias: "Launch YouTube"
+  icon: "mdi:youtube"
+  sequence:
+    - service: androidtv.adb_command
+      target:
+        entity_id: media_player.tv
+      data:
+        command: "monkey -p com.amazon.firetv.youtube -c android.intent.category.LAUNCHER 1"
+
+tv_launch_netflix:
+  alias: "Launch Netflix"
+  icon: "mdi:netflix"
+  sequence:
+    - service: androidtv.adb_command
+      target:
+        entity_id: media_player.tv
+      data:
+        command: "monkey -p com.netflix.ninja -c android.intent.category.LAUNCHER 1"
+
+tv_launch_prime:
+  alias: "Launch Prime Video"
+  icon: "mdi:video-box"
+  sequence:
+    - service: androidtv.adb_command
+      target:
+        entity_id: media_player.tv
+      data:
+        command: "monkey -p com.amazon.avod -c android.intent.category.LAUNCHER 1"
+
+# --- Swift Dzire Pre-Cool Bedroom AC ---
+car_precool_bedroom:
+  alias: "Pre-Cool Bedroom AC"
+  icon: "mdi:snowflake"
+  sequence:
+    - service: climate.set_hvac_mode
+      target:
+        entity_id: climate.bedroom_air_conditioner
+      data:
+        hvac_mode: "cool"
+    - service: climate.set_temperature
+      target:
+        entity_id: climate.bedroom_air_conditioner
+      data:
+        temperature: 24
+  mode: single
+
+# --- Homelab & AI Briefing Scripts ---
+adguard_pause_5m:
+  alias: "Pause AdGuard (5 min)"
+  icon: "mdi:shield-off-outline"
+  sequence:
+    - service: rest_command.adguard_disable
+    - delay:
+        minutes: 5
+    - service: rest_command.adguard_enable
+  mode: restart
+
+gemini_daily_briefing:
+  alias: "Gemini Daily Briefing"
+  icon: "mdi:creation"
+  sequence:
+    - service: ai_task.generate_data
+      data:
+        entity_id: ai_task.google_ai_task
+        task_name: "Morning Home Briefing"
+        instructions: >
+          Write a concise 2-sentence morning home briefing for Shreyas in Nashik.
+          Weather: {{ states('weather.home') }} ({{ state_attr('weather.home', 'temperature') }}°C).
+          Solar today so far: {{ states('sensor.inverter_today_production') }} kWh.
+          Dreame vacuum: {{ states('vacuum.l10_prime') }}.
+          Pi 4 Fast NVMe usage: {{ states('sensor.fast_nvme_storage_used') }}%.
+          AdGuard blocked {{ states('sensor.adguard_ads_blocked') }} ads ({{ states('sensor.adguard_block_rate') }}%).
+      response_variable: briefing
+    - service: notify.pixel_8a
+      data:
+        title: "Morning Home Briefing"
+        message: "{{ briefing.data }}"
+    - service: notify.persistent_notification
+      data:
+        title: "Morning Home Briefing"
+        message: "{{ briefing.data }}"
+  mode: single
+
+# --- Samsung AC Fan & Swing Granular Controls ---
+ac_fan_auto:
+  alias: "AC Fan: Auto"
+  icon: "mdi:fan-auto"
+  sequence:
+    - service: climate.set_fan_mode
+      target: { entity_id: climate.bedroom_air_conditioner }
+      data: { fan_mode: "auto" }
+
+ac_fan_low:
+  alias: "AC Fan: Low"
+  icon: "mdi:fan-speed-1"
+  sequence:
+    - service: climate.set_fan_mode
+      target: { entity_id: climate.bedroom_air_conditioner }
+      data: { fan_mode: "low" }
+
+ac_fan_medium:
+  alias: "AC Fan: Medium"
+  icon: "mdi:fan-speed-2"
+  sequence:
+    - service: climate.set_fan_mode
+      target: { entity_id: climate.bedroom_air_conditioner }
+      data: { fan_mode: "medium" }
+
+ac_fan_high:
+  alias: "AC Fan: High"
+  icon: "mdi:fan-speed-3"
+  sequence:
+    - service: climate.set_fan_mode
+      target: { entity_id: climate.bedroom_air_conditioner }
+      data: { fan_mode: "high" }
+
+ac_fan_turbo:
+  alias: "AC Fan: Turbo"
+  icon: "mdi:fan-plus"
+  sequence:
+    - service: climate.set_fan_mode
+      target: { entity_id: climate.bedroom_air_conditioner }
+      data: { fan_mode: "turbo" }
+
+ac_swing_toggle:
+  alias: "AC Swing Toggle"
+  icon: "mdi:arrow-oscillating"
+  sequence:
+    - service: climate.set_swing_mode
+      target: { entity_id: climate.bedroom_air_conditioner }
+      data:
+        swing_mode: "{{ 'fixed' if state_attr('climate.bedroom_air_conditioner', 'swing_mode') == 'swing' else 'swing' }}"
+
+# --- Docker Container Controls ---
+docker_octoprint_start:
+  alias: "Start OctoPrint"
+  icon: "mdi:printer-3d"
+  sequence:
+    - service: rest_command.docker_action
+      data: { container: "octoprint", action: "start" }
+
+docker_octoprint_stop:
+  alias: "Stop OctoPrint"
+  icon: "mdi:printer-3d-nozzle-off"
+  sequence:
+    - service: rest_command.docker_action
+      data: { container: "octoprint", action: "stop" }
+
+docker_uptime_kuma_restart:
+  alias: "Restart Uptime Kuma"
+  icon: "mdi:restart"
+  sequence:
+    - service: rest_command.docker_action
+      data: { container: "uptime-kuma", action: "restart" }
+
+docker_immich_restart:
+  alias: "Restart Immich"
+  icon: "mdi:image-multiple"
+  sequence:
+    - service: rest_command.docker_action
+      data: { container: "gallery-server", action: "restart" }
+
+

@@ -1,0 +1,312 @@
+const PRIMARY_APPS = {
+  wiki: { name: "Wikipedia", desc: "Offline encyclopedia & guides" },
+  read: { name: "Reading", desc: "Books, PDFs & manuals" },
+  pdf: { name: "PDF Tools", desc: "Merge, split & compress" },
+  photos: { name: "Photos", desc: "Family photo library" },
+  music: { name: "Music", desc: "Personal music server" },
+  draw: { name: "Whiteboard", desc: "Quick sketches & notes" },
+  tools: { name: "Utilities", desc: "Converters & everyday tools" },
+  chef: { name: "CyberChef", desc: "Text & file decoding" },
+};
+
+const FOOTER_IDS = ["ha", "docs", "dns", "status", "metrics", "docker"];
+
+const ICONS = {
+  wiki: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,
+  read: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
+  pdf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h2"/></svg>`,
+  photos: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
+  music: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+  draw: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>`,
+  tools: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+  chef: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4m8.5-12-5 16"/></svg>`,
+};
+
+let lastOverview = null;
+let haConfigured = false;
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clock").textContent =
+    now.toLocaleDateString("en-IN", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }) +
+    " · " +
+    now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+}
+
+function trackEvent(type, target = null) {
+  try {
+    const payload = JSON.stringify({ type, target });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon("/api/alistair/event", new Blob([payload], { type: "application/json" }));
+    } else {
+      fetch("/api/alistair/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true });
+    }
+  } catch (_) {}
+}
+
+async function loadAlistair() {
+  try {
+    const res = await fetch("/api/alistair");
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.line) {
+      document.getElementById("greeting").textContent = data.line;
+    }
+  } catch (_) {}
+}
+
+function renderApps(data) {
+  const grid = document.getElementById("app-grid");
+  const footer = document.getElementById("footer-links");
+  const query = document.getElementById("search-input").value.trim().toLowerCase();
+
+  grid.innerHTML = "";
+  footer.innerHTML = "";
+
+  const defs = data.service_defs || [];
+  const statuses = data.services || {};
+
+  for (const id of Object.keys(PRIMARY_APPS)) {
+    const svc = defs.find((d) => d.id === id);
+    if (!svc) continue;
+    const meta = PRIMARY_APPS[id];
+    if (query && !meta.name.toLowerCase().includes(query) && !meta.desc.toLowerCase().includes(query)) {
+      continue;
+    }
+    const down = statuses[id] && statuses[id].up === false;
+    const a = document.createElement("a");
+    a.className = "app-item";
+    a.href = svc.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.addEventListener("click", () => trackEvent("click", id));
+    a.innerHTML = `
+      <div class="app-icon" aria-hidden="true">${ICONS[id] || ICONS.tools}</div>
+      <div class="app-text">
+        <span class="app-name">${meta.name}<span class="dot ${down ? "down" : ""}" title="${down ? "Offline" : ""}"></span></span>
+        <span class="app-sub">${meta.desc}</span>
+      </div>
+    `;
+    grid.appendChild(a);
+  }
+
+  for (const id of FOOTER_IDS) {
+    const svc = defs.find((d) => d.id === id);
+    if (!svc) continue;
+    if (query && !svc.name.toLowerCase().includes(query)) continue;
+    const a = document.createElement("a");
+    a.className = "footer-link";
+    a.href = svc.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.addEventListener("click", () => trackEvent("click", id));
+    a.textContent = svc.name;
+    a.addEventListener("click", () => trackEvent("click", id));
+    footer.appendChild(a);
+  }
+}
+
+async function callHa(domain, service, payload = {}) {
+  const res = await fetch(`/api/ha/services/${domain}/${service}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (res.ok) setTimeout(loadHaSummary, 600);
+}
+
+function renderHaUnconfigured() {
+  document.getElementById("ha-container").innerHTML = `
+    <div class="ha-empty">
+      <span>Connect Home Assistant for bedroom climate, solar, and vacuum controls.</span>
+      <button type="button" class="soft-btn" id="inline-connect-ha">Connect</button>
+    </div>
+  `;
+  document.getElementById("inline-connect-ha").addEventListener("click", openHaDialog);
+}
+
+function renderHaSummary(entities) {
+  const val = (id, fallback = "—") => (entities[id] ? entities[id].state : fallback);
+  const attr = (id, key, fallback = null) =>
+    entities[id] && entities[id].attributes && entities[id].attributes[key] !== undefined
+      ? entities[id].attributes[key]
+      : fallback;
+
+  const pvRaw = val("sensor.inverter_pv_power", "unavailable");
+  const pvOff = pvRaw === "unavailable" || pvRaw === "unknown";
+  const pvW = pvOff ? "Off" : `${pvRaw} W`;
+  const todayKwh = val("sensor.inverter_today_production", "0");
+  const savings = val("sensor.monthly_solar_savings", "—");
+
+  const acState = val("climate.bedroom_air_conditioner", "off");
+  const acIsOff = acState === "off" || acState === "unavailable" || acState === "unknown";
+  const acTarget = attr("climate.bedroom_air_conditioner", "temperature", 24);
+  const acCur = val("sensor.bedroom_air_conditioner_temperature", attr("climate.bedroom_air_conditioner", "current_temperature", "—"));
+
+  const vacState = val("vacuum.l10_prime", "docked");
+  const vacOff = vacState === "unavailable" || vacState === "unknown";
+  const vacBat = val("sensor.l10_prime_battery_level", "—");
+
+  const lenovoState = val("switch.lenovo_l340_gaming_pc", "off");
+  const lenovoOn = lenovoState === "on";
+  const tvState = val("media_player.tv", "off");
+  const tvOn = tvState !== "off" && tvState !== "unavailable" && tvState !== "unknown";
+  const adgState = val("binary_sensor.adguard_protection", "on");
+  const adgOff = adgState === "off";
+
+  const container = document.getElementById("ha-container");
+  container.innerHTML = `
+    <div class="ha-columns">
+      <div class="ha-col">
+        <span class="ha-label">Solar</span>
+        <div class="ha-value">${pvW}</div>
+        <div class="ha-detail">${pvOff ? "Inverter switched off" : `${todayKwh} kWh today · ₹${savings} saved`}</div>
+        <div class="ha-actions">
+          <button class="soft-btn ${lenovoOn ? "on" : ""}" data-ha="switch/turn_on" data-payload='{"entity_id":"switch.lenovo_l340_gaming_pc"}'>${lenovoOn ? "Lenovo · On" : "Lenovo · Off"}</button>
+          <button class="soft-btn ${tvOn ? "on" : ""}" data-ha="media_player/toggle" data-payload='{"entity_id":"media_player.tv"}'>${tvOn ? "TV · On" : "TV · Off"}</button>
+          ${adgOff ? `<span class="ha-detail">AdGuard · Off</span>` : ""}
+        </div>
+      </div>
+
+      <div class="ha-col">
+        <span class="ha-label">Bedroom AC</span>
+        <div class="ha-value">${acIsOff ? "Off" : `${acTarget}°`}</div>
+        <div class="ha-detail">${acIsOff ? `Room ${acCur}° · Switched off` : `Room ${acCur}° · ${acState}`}</div>
+        <div class="ha-actions">
+          <button class="soft-btn" data-ha="climate/set_temperature" data-payload='{"entity_id":"climate.bedroom_air_conditioner","temperature":${Number(acTarget) - 1}}'>−1°</button>
+          <button class="soft-btn" data-ha="climate/set_temperature" data-payload='{"entity_id":"climate.bedroom_air_conditioner","temperature":${Number(acTarget) + 1}}'>+1°</button>
+          <button class="soft-btn ${!acIsOff ? "on" : ""}" data-ha="climate/toggle" data-payload='{"entity_id":"climate.bedroom_air_conditioner"}'>${!acIsOff ? "Turn Off" : "Turn On"}</button>
+        </div>
+      </div>
+
+      <div class="ha-col">
+        <span class="ha-label">Vacuum</span>
+        <div class="ha-value">${vacOff ? "Off" : `${vacBat}%`}</div>
+        <div class="ha-detail">${vacOff ? "Switched off" : vacState}</div>
+        <div class="ha-actions">
+          <button class="soft-btn" data-ha="switch/turn_on" data-payload='{"entity_id":"switch.clean_entire_house"}'>House</button>
+          <button class="soft-btn" data-ha="switch/turn_on" data-payload='{"entity_id":"switch.clean_living_room"}'>Living</button>
+          <button class="soft-btn" data-ha="switch/turn_on" data-payload='{"entity_id":"switch.clean_bedroom"}'>Bedroom</button>
+          <button class="soft-btn" data-ha="script/turn_on" data-payload='{"entity_id":"script.return_to_dock"}'>Dock</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  container.querySelectorAll("[data-ha]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [domain, service] = btn.dataset.ha.split("/");
+      callHa(domain, service, JSON.parse(btn.dataset.payload || "{}"));
+    });
+  });
+}
+
+async function loadOverview() {
+  try {
+    const res = await fetch("/api/overview");
+    if (!res.ok) return;
+    const data = await res.json();
+    lastOverview = data;
+    haConfigured = Boolean(data.ha_configured);
+    if (data.ha_url) document.getElementById("ha-url-input").value = data.ha_url;
+    renderApps(data);
+    if (!haConfigured) renderHaUnconfigured();
+  } catch (_) {}
+}
+
+async function loadHaSummary() {
+  if (!haConfigured) return;
+  try {
+    const res = await fetch("/api/ha/summary");
+    if (res.status === 401) {
+      renderHaUnconfigured();
+      return;
+    }
+    if (!res.ok) return;
+    const data = await res.json();
+    renderHaSummary(data.entities || {});
+  } catch (_) {}
+}
+
+function openHaDialog() {
+  document.getElementById("ha-form-status").textContent = "";
+  document.getElementById("ha-dialog").showModal();
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("home_theme");
+  if (saved) document.documentElement.setAttribute("data-theme", saved);
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("home_theme", next);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  initTheme();
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  const searchInput = document.getElementById("search-input");
+  searchInput.addEventListener("input", () => {
+    if (lastOverview) renderApps(lastOverview);
+  });
+
+  document.getElementById("search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = searchInput.value.trim();
+    if (q) {
+      trackEvent("search", q);
+      window.open(`http://wiki.home.pi.local/search?pattern=${encodeURIComponent(q)}`, "_blank", "noopener");
+    }
+  });
+
+  document.getElementById("greeting").addEventListener("click", loadAlistair);
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "/" || (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey))) && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+    }
+  });
+
+  document.getElementById("ha-settings-btn").addEventListener("click", openHaDialog);
+  document.getElementById("ha-close-btn").addEventListener("click", () => document.getElementById("ha-dialog").close());
+  document.getElementById("ha-cancel-btn").addEventListener("click", () => document.getElementById("ha-dialog").close());
+
+  document.getElementById("ha-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = document.getElementById("ha-form-status");
+    status.className = "form-status";
+    status.textContent = "Connecting…";
+    const url = document.getElementById("ha-url-input").value.trim();
+    const token = document.getElementById("ha-token-input").value.trim();
+    const res = await fetch("/api/ha/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, token }),
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      haConfigured = true;
+      status.textContent = "Connected";
+      await loadHaSummary();
+      setTimeout(() => document.getElementById("ha-dialog").close(), 350);
+    } else {
+      status.className = "form-status err";
+      status.textContent = data.error || "Could not connect.";
+    }
+  });
+
+  trackEvent("visit");
+  await Promise.all([loadOverview(), loadAlistair()]);
+  if (haConfigured) await loadHaSummary();
+  setInterval(loadOverview, 12000);
+  setInterval(loadHaSummary, 12000);
+});

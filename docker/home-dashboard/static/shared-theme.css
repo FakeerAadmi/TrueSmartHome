@@ -1,0 +1,87 @@
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("http://home.pi.local/fonts/instrument-serif-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("http://home.pi.local/fonts/jakarta-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("http://home.pi.local/fonts/jakarta-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("http://home.pi.local/fonts/jakarta-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --pi-bg: #0e0e10;
+  --pi-glass: rgba(28, 28, 31, 0.74);
+  --pi-hairline: rgba(255, 255, 255, 0.085);
+  --pi-text: #f5f5f7;
+  --pi-muted: #98989f;
+  color-scheme: dark;
+}
+
+html, body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important;
+  background-color: var(--pi-bg) !important;
+  color: var(--pi-text) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Harmonize headings across Kiwix, Kavita, BentoPDF, IT-Tools, CyberChef */
+h1, h2, .mw-page-title-main, .firstHeading {
+  font-family: "Instrument Serif", "New York", Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em;
+}
+
+/* Frosted surfaces & hairline borders for common containers */
+header, nav, .navbar, .topbar, .card, .panel, .modal-content, .dropdown-menu,
+.kiwix-header, #kiwixtoolbarwrapper, .v-card, .n-card, .bg-white, .bg-light {
+  background-color: var(--pi-glass) !important;
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-color: var(--pi-hairline) !important;
+  color: var(--pi-text) !important;
+}
+
+input, select, textarea {
+  background-color: rgba(20, 20, 23, 0.85) !important;
+  color: var(--pi-text) !important;
+  border-color: var(--pi-hairline) !important;
+  border-radius: 12px !important;
+}
+
+/* Kiwix article readability on dark neutral canvas */
+.mw-body, #content, main, article {
+  background-color: transparent !important;
+  color: var(--pi-text) !important;
+}
+
+.mw-body a:not(.new) {
+  color: #7eb6ff !important;
+}
+
+/* Dark scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0e0e10; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }

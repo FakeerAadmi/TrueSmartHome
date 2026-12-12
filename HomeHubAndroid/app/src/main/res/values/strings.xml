@@ -1,0 +1,7 @@
+<resources>
+  <string name="app_name">Home</string>
+  <string name="widget_home_name">Alistair &amp; Home Controls</string>
+  <string name="widget_apps_name">Offline Library &amp; Tools</string>
+  <string name="widget_home_desc">Live Alistair remarks with Bedroom AC, Dreame Vacuum, and Lenovo controls.</string>
+  <string name="widget_apps_desc">One-tap access to Wikipedia, Reading, PDF Tools, Photos, and Music.</string>
+</resources>

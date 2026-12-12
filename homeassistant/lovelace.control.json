@@ -1,0 +1,1190 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.control",
+  "data": {
+    "config": {
+      "title": "Home Control",
+      "views": [
+        {
+          "title": "Control Center",
+          "path": "dashboard",
+          "theme": "Material You",
+          "icon": "mdi:view-dashboard-variant-outline",
+          "type": "masonry",
+          "badges": [
+            {
+              "type": "entity",
+              "entity": "weather.home",
+              "show_name": false,
+              "show_state": true
+            },
+            {
+              "type": "entity",
+              "entity": "sensor.inverter_power",
+              "name": "Solar",
+              "icon": "mdi:solar-power-variant",
+              "color": "amber",
+              "tap_action": { "action": "navigate", "navigation_path": "/control/solar-detail" }
+            },
+            {
+              "type": "entity",
+              "entity": "sensor.today_solar_savings",
+              "name": "Saved",
+              "icon": "mdi:currency-inr",
+              "color": "green",
+              "tap_action": { "action": "navigate", "navigation_path": "/control/solar-detail" }
+            },
+            {
+              "type": "entity",
+              "entity": "vacuum.l10_prime",
+              "name": "Dreame",
+              "icon": "mdi:robot-vacuum",
+              "color": "blue",
+              "tap_action": { "action": "navigate", "navigation_path": "/control/vacuum-detail" }
+            },
+            {
+              "type": "entity",
+              "entity": "sensor.pixel_8a_battery_level",
+              "name": "Pixel 8a",
+              "icon": "mdi:cellphone",
+              "color": "indigo",
+              "tap_action": { "action": "navigate", "navigation_path": "/control/pixel-detail" }
+            },
+            {
+              "type": "entity",
+              "entity": "binary_sensor.driving_swift_dzire",
+              "name": "Dzire",
+              "icon": "mdi:car-connected",
+              "color": "teal",
+              "tap_action": { "action": "navigate", "navigation_path": "/control/car-detail" }
+            },
+            {
+              "type": "entity",
+              "entity": "binary_sensor.service_music_assistant",
+              "name": "Music",
+              "icon": "mdi:music-circle",
+              "color": "purple",
+              "tap_action": { "action": "navigate", "navigation_path": "/control/music-detail" }
+            }
+          ],
+          "cards": [
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Living & Climate",
+                  "icon": "mdi:home-thermometer-outline"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.bedroom_air_conditioner",
+                  "name": "Bedroom AC",
+                  "icon": "mdi:air-conditioner",
+                  "color": "cyan",
+                  "tap_action": { "action": "navigate", "navigation_path": "/control/climate-detail" },
+                  "features": [
+                    { "type": "climate-hvac-modes", "hvac_modes": ["off", "cool", "dry", "fan_only"] }
+                  ]
+                },
+                {
+                  "type": "custom:m3-expressive-card",
+                  "entity": "vacuum.l10_prime",
+                  "name": "Dreame L10 Prime",
+                  "icon": "mdi:robot-vacuum",
+                  "variant": "action",
+                  "shape": "cookie-7",
+                  "active_shape": "flower-8",
+                  "color": "primary",
+                  "pill": "Inspect",
+                  "tap_action": { "action": "navigate", "navigation_path": "/control/vacuum-detail" }
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "switch.clean_entire_house",
+                      "name": "Entire House",
+                      "icon": "mdi:home-sweep",
+                      "variant": "tile",
+                      "shape": "cookie-7",
+                      "active_shape": "flower-8",
+                      "color": "primary",
+                      "tap_action": { "action": "toggle" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "switch.clean_living_room",
+                      "name": "Living Room",
+                      "icon": "mdi:sofa-outline",
+                      "variant": "tile",
+                      "shape": "clover-4",
+                      "active_shape": "cookie-7",
+                      "color": "indigo",
+                      "tap_action": { "action": "toggle" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "switch.clean_master_bedroom",
+                      "name": "Master Bed",
+                      "icon": "mdi:bed-king-outline",
+                      "variant": "tile",
+                      "shape": "arch",
+                      "active_shape": "clover-4",
+                      "color": "purple",
+                      "tap_action": { "action": "toggle" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "switch.clean_bedroom",
+                      "name": "Bedroom",
+                      "icon": "mdi:bed-outline",
+                      "variant": "tile",
+                      "shape": "cookie-9",
+                      "active_shape": "flower-8",
+                      "color": "teal",
+                      "tap_action": { "action": "toggle" }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Quick Actions",
+                  "icon": "mdi:lightning-bolt-outline"
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "script.pixel_find_phone",
+                      "name": "Find Pixel",
+                      "icon": "mdi:cellphone-sound",
+                      "variant": "tile",
+                      "shape": "cookie-7",
+                      "color": "orange",
+                      "tap_action": { "action": "call-service", "service": "script.pixel_find_phone" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "script.adguard_pause_5m",
+                      "name": "Pause Ads 5m",
+                      "icon": "mdi:shield-off-outline",
+                      "variant": "tile",
+                      "shape": "squircle",
+                      "color": "amber",
+                      "tap_action": { "action": "call-service", "service": "script.adguard_pause_5m" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "script.gemini_daily_briefing",
+                      "name": "Gemini Brief",
+                      "icon": "mdi:creation",
+                      "variant": "tile",
+                      "shape": "clover-4",
+                      "color": "indigo",
+                      "tap_action": { "action": "call-service", "service": "script.gemini_daily_briefing" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "script.return_to_dock",
+                      "name": "Dock Vacuum",
+                      "icon": "mdi:ev-station",
+                      "variant": "tile",
+                      "shape": "arch",
+                      "color": "teal",
+                      "tap_action": { "action": "call-service", "service": "script.return_to_dock" }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Solar & Energy",
+                  "icon": "mdi:solar-power-variant-outline"
+                },
+                {
+                  "type": "sensor",
+                  "entity": "sensor.inverter_power",
+                  "name": "Solar Output",
+                  "icon": "mdi:solar-power-variant",
+                  "graph": "line",
+                  "hours_to_show": 12,
+                  "detail": 1,
+                  "tap_action": { "action": "navigate", "navigation_path": "/control/solar-detail" }
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.inverter_today_production",
+                      "name": "Today's Yield",
+                      "icon": "mdi:white-balance-sunny",
+                      "variant": "cookie",
+                      "shape": "cookie-9",
+                      "color": "amber",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/solar-detail" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.today_solar_savings",
+                      "name": "Saved Today",
+                      "icon": "mdi:currency-inr",
+                      "variant": "cookie",
+                      "shape": "cookie-7",
+                      "color": "green",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/solar-detail" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.estimated_msedcl_monthly_bill",
+                      "name": "Est. MSEDCL Bill",
+                      "icon": "mdi:receipt-text-outline",
+                      "variant": "cookie",
+                      "shape": "squircle",
+                      "color": "orange",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/solar-detail" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.inverter_l1_voltage",
+                      "name": "Grid Voltage",
+                      "icon": "mdi:transmission-tower",
+                      "variant": "cookie",
+                      "shape": "clover-4",
+                      "color": "purple",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/solar-detail" }
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_number.monthly_baseline_consumption_kwh",
+                  "name": "MSEDCL Baseline",
+                  "icon": "mdi:tune-variant",
+                  "color": "blue-grey"
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.maintenance_supporter_ok",
+                      "name": "Maintenance OK",
+                      "icon": "mdi:wrench-check-outline",
+                      "variant": "tile",
+                      "shape": "cookie-7",
+                      "color": "green",
+                      "tap_action": { "action": "navigate", "navigation_path": "/maintenance" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.adguard_block_rate",
+                      "name": "AdGuard Blocked",
+                      "icon": "mdi:shield-check-outline",
+                      "variant": "tile",
+                      "shape": "clover-4",
+                      "color": "blue",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/pi-detail" }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Devices & Server",
+                  "icon": "mdi:devices"
+                },
+                {
+                  "type": "custom:m3-expressive-card",
+                  "entity": "switch.lenovo_l340_gaming_pc",
+                  "name": "Lenovo L340 PC",
+                  "icon": "mdi:laptop",
+                  "variant": "action",
+                  "shape": "squircle",
+                  "active_shape": "cookie-7",
+                  "color": "green",
+                  "pill": "Specs",
+                  "tap_action": { "action": "navigate", "navigation_path": "/control/pc-detail" }
+                },
+                {
+                  "type": "custom:m3-expressive-card",
+                  "entity": "binary_sensor.service_music_assistant",
+                  "name": "Music Player",
+                  "subtitle": "568 Tracks • M3 Player",
+                  "icon": "mdi:music-box-multiple",
+                  "variant": "action",
+                  "shape": "flower-8",
+                  "active_shape": "cookie-7",
+                  "color": "purple",
+                  "pill": "Open",
+                  "tap_action": { "action": "navigate", "navigation_path": "/control/music-detail" }
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "binary_sensor.service_music_assistant",
+                      "name": "Navidrome",
+                      "icon": "mdi:disc-player",
+                      "variant": "tile",
+                      "shape": "cookie-7",
+                      "color": "indigo",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/navidrome-player" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "media_player.tv",
+                      "name": "Sony TV",
+                      "icon": "mdi:television",
+                      "variant": "tile",
+                      "shape": "squircle",
+                      "color": "deep-orange",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/tv-detail" }
+                    }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.pixel_8a_battery_level",
+                      "name": "Pixel 8a",
+                      "icon": "mdi:cellphone",
+                      "variant": "tile",
+                      "shape": "cookie-7",
+                      "color": "primary",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/pixel-detail" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "binary_sensor.driving_swift_dzire",
+                      "name": "Swift Dzire",
+                      "icon": "mdi:car-connected",
+                      "variant": "tile",
+                      "shape": "arch",
+                      "active_shape": "cookie-7",
+                      "color": "indigo",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/car-detail" }
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:m3-expressive-card",
+                  "entity": "sensor.epson_printer_l3250",
+                  "name": "Epson EcoTank L3250",
+                  "icon": "mdi:printer",
+                  "variant": "action",
+                  "shape": "squircle",
+                  "color": "cyan",
+                  "pill": "Details",
+                  "tap_action": { "action": "navigate", "navigation_path": "/control/printer-detail" }
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.system_monitor_processor_temperature",
+                      "name": "Pi Temp",
+                      "icon": "mdi:thermometer",
+                      "variant": "cookie",
+                      "shape": "cookie-7",
+                      "color": "orange",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/pi-detail" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.system_monitor_processor_use",
+                      "name": "Pi CPU",
+                      "icon": "mdi:cpu-64-bit",
+                      "variant": "cookie",
+                      "shape": "clover-4",
+                      "color": "primary",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/pi-detail" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.optilink_download_mbps",
+                      "name": "Fiber Speed",
+                      "icon": "mdi:speedometer",
+                      "variant": "cookie",
+                      "shape": "cookie-9",
+                      "color": "cyan",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/pi-detail" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.mass_1tb_storage_used",
+                      "name": "1TB Drive",
+                      "icon": "mdi:nas",
+                      "variant": "cookie",
+                      "shape": "flower-8",
+                      "color": "teal",
+                      "tap_action": { "action": "navigate", "navigation_path": "/control/pi-detail" }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Pixel 8a",
+          "path": "pixel-detail",
+          "subview": true,
+          "theme": "Material You",
+          "type": "sections",
+          "max_columns": 3,
+          "sections": [
+            {
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "AirSync Remote Controls",
+                  "icon": "mdi:cellphone-cog"
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "script.pixel_find_phone",
+                      "name": "Find My Pixel",
+                      "subtitle": "Tap to ring",
+                      "icon": "mdi:cellphone-sound",
+                      "variant": "cookie",
+                      "shape": "cookie-7",
+                      "color": "orange",
+                      "tap_action": { "action": "call-service", "service": "script.pixel_find_phone" }
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "script.pixel_refresh_sensors",
+                      "name": "Sync Sensors",
+                      "subtitle": "Tap to sync",
+                      "icon": "mdi:refresh",
+                      "variant": "cookie",
+                      "shape": "clover-4",
+                      "color": "primary",
+                      "tap_action": { "action": "call-service", "service": "script.pixel_refresh_sensors" }
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-buttons",
+                  "state_entity": "sensor.pixel_8a_ringer_mode",
+                  "buttons": [
+                    { "name": "Normal", "icon": "mdi:volume-high", "match_state": "normal", "tap_action": { "action": "call-service", "service": "script.pixel_ringer_normal" } },
+                    { "name": "Vibrate", "icon": "mdi:vibrate", "match_state": "vibrate", "tap_action": { "action": "call-service", "service": "script.pixel_ringer_vibrate" } },
+                    { "name": "Silent", "icon": "mdi:volume-off", "match_state": "silent", "tap_action": { "action": "call-service", "service": "script.pixel_ringer_silent" } }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-buttons",
+                  "state_entity": "sensor.pixel_8a_do_not_disturb_sensor",
+                  "buttons": [
+                    { "name": "DND On", "icon": "mdi:minus-circle-outline", "match_state": "priority_only", "tap_action": { "action": "call-service", "service": "script.pixel_dnd_on" } },
+                    { "name": "DND Off", "icon": "mdi:minus-circle-off-outline", "match_state": "off", "tap_action": { "action": "call-service", "service": "script.pixel_dnd_off" } }
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Battery & Hardware Specs",
+                  "icon": "mdi:battery-heart-variant"
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.pixel_8a_battery_level",
+                      "name": "Battery",
+                      "icon": "mdi:battery",
+                      "variant": "cookie",
+                      "shape": "cookie-7",
+                      "color": "green"
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.pixel_8a_battery_temperature",
+                      "name": "Battery Temp",
+                      "icon": "mdi:thermometer",
+                      "variant": "cookie",
+                      "shape": "clover-4",
+                      "color": "orange"
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.pixel_8a_internal_storage",
+                      "name": "Storage Free",
+                      "icon": "mdi:harddisk",
+                      "variant": "cookie",
+                      "shape": "cookie-9",
+                      "color": "purple"
+                    },
+                    {
+                      "type": "custom:m3-expressive-card",
+                      "entity": "sensor.pixel_8a_daily_steps",
+                      "name": "Daily Steps",
+                      "icon": "mdi:walk",
+                      "variant": "cookie",
+                      "shape": "flower-8",
+                      "color": "teal"
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "Device Diagnostics",
+                  "entities": [
+                    { "entity": "sensor.pixel_8a_battery_state", "name": "Charging State" },
+                    { "entity": "sensor.pixel_8a_battery_health", "name": "Battery Health" },
+                    { "entity": "sensor.pixel_8a_battery_cycle_count", "name": "Cycle Count" },
+                    { "entity": "sensor.pixel_8a_battery_power", "name": "Battery Power" },
+                    { "entity": "sensor.pixel_8a_os_version", "name": "Android Version" },
+                    { "entity": "sensor.pixel_8a_security_patch", "name": "Security Patch" },
+                    { "entity": "sensor.pixel_8a_ringer_mode", "name": "Ringer Mode" },
+                    { "entity": "sensor.pixel_8a_next_alarm", "name": "Next Alarm" }
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Network & Biometrics",
+                  "icon": "mdi:wifi-cog"
+                },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "Network & Cellular",
+                  "entities": [
+                    { "entity": "sensor.pixel_8a_wi_fi_connection", "name": "Wi-Fi SSID" },
+                    { "entity": "sensor.pixel_8a_wi_fi_link_speed", "name": "Link Speed" },
+                    { "entity": "sensor.pixel_8a_wi_fi_signal_strength", "name": "Wi-Fi Signal" },
+                    { "entity": "sensor.pixel_8a_wi_fi_ip_address", "name": "Local IP" },
+                    { "entity": "sensor.pixel_8a_bluetooth_connection", "name": "Bluetooth" },
+                    { "entity": "sensor.pixel_8a_signal_strength_sim_1", "name": "SIM 1 Signal" },
+                    { "entity": "sensor.pixel_8a_signal_strength_sim_2", "name": "SIM 2 Signal" },
+                    { "entity": "sensor.pixel_8a_public_ip_address", "name": "Public IP" },
+                    { "entity": "sensor.pixel_8a_geocoded_location", "name": "Location" }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "Galaxy Fit 3 / Health Connect",
+                  "entities": [
+                    { "entity": "sensor.pixel_8a_heart_rate", "name": "Heart Rate" },
+                    { "entity": "sensor.pixel_8a_resting_heart_rate", "name": "Resting HR" },
+                    { "entity": "sensor.pixel_8a_sleep_duration", "name": "Sleep Duration" },
+                    { "entity": "sensor.pixel_8a_active_calories_burned", "name": "Active Calories" }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Sony TV & Fire Stick",
+          "path": "tv-detail",
+          "subview": true,
+          "theme": "Material You",
+          "type": "sections",
+          "max_columns": 2,
+          "sections": [
+            {
+              "cards": [
+                { "type": "heading", "heading": "D-Pad Remote & Playback", "icon": "mdi:remote-tv" },
+                { "type": "media-control", "entity": "media_player.tv" },
+                {
+                  "type": "grid",
+                  "columns": 3,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_nav_back", "name": "Back", "subtitle": "Return", "icon": "mdi:arrow-left", "variant": "cookie", "shape": "squircle", "color": "secondary", "tap_action": { "action": "call-service", "service": "script.tv_nav_back" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_nav_up", "name": "Up", "subtitle": "Nav", "icon": "mdi:chevron-up", "variant": "cookie", "shape": "arch", "color": "primary", "tap_action": { "action": "call-service", "service": "script.tv_nav_up" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_nav_home", "name": "Home", "subtitle": "Launcher", "icon": "mdi:home", "variant": "cookie", "shape": "squircle", "color": "indigo", "tap_action": { "action": "call-service", "service": "script.tv_nav_home" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_nav_left", "name": "Left", "subtitle": "Nav", "icon": "mdi:chevron-left", "variant": "cookie", "shape": "squircle", "color": "primary", "tap_action": { "action": "call-service", "service": "script.tv_nav_left" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_nav_select", "name": "OK", "subtitle": "Select", "icon": "mdi:circle-outline", "variant": "cookie", "shape": "cookie-7", "color": "orange", "tap_action": { "action": "call-service", "service": "script.tv_nav_select" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_nav_right", "name": "Right", "subtitle": "Nav", "icon": "mdi:chevron-right", "variant": "cookie", "shape": "squircle", "color": "primary", "tap_action": { "action": "call-service", "service": "script.tv_nav_right" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_nav_down", "name": "Down", "subtitle": "Nav", "icon": "mdi:chevron-down", "variant": "cookie", "shape": "squircle", "color": "primary", "tap_action": { "action": "call-service", "service": "script.tv_nav_down" } }
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                { "type": "heading", "heading": "One-Tap App Launchers", "icon": "mdi:apps" },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_launch_moonlight", "name": "Moonlight + Wake PC", "subtitle": "60fps Stream", "icon": "mdi:gamepad-variant", "variant": "cookie", "shape": "cookie-7", "color": "green", "tap_action": { "action": "call-service", "service": "script.tv_launch_moonlight" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_launch_youtube", "name": "YouTube", "subtitle": "Launch app", "icon": "mdi:youtube", "variant": "cookie", "shape": "clover-4", "color": "orange", "tap_action": { "action": "call-service", "service": "script.tv_launch_youtube" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_launch_netflix", "name": "Netflix", "subtitle": "Launch app", "icon": "mdi:netflix", "variant": "cookie", "shape": "arch", "color": "purple", "tap_action": { "action": "call-service", "service": "script.tv_launch_netflix" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.tv_launch_prime", "name": "Prime Video", "subtitle": "Launch app", "icon": "mdi:video-box", "variant": "cookie", "shape": "cookie-9", "color": "cyan", "tap_action": { "action": "call-service", "service": "script.tv_launch_prime" } }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "ADB Connection Details",
+                  "entities": [
+                    { "entity": "media_player.tv", "name": "Fire TV Stick" },
+                    { "entity": "remote.tv", "name": "ADB Remote" }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Lenovo L340 Gaming PC",
+          "path": "pc-detail",
+          "subview": true,
+          "theme": "Material You",
+          "type": "sections",
+          "max_columns": 2,
+          "sections": [
+            {
+              "cards": [
+                { "type": "heading", "heading": "Power & Sunshine Streaming", "icon": "mdi:laptop" },
+                {
+                  "type": "custom:m3-expressive-card",
+                  "entity": "switch.lenovo_l340_gaming_pc",
+                  "name": "Lenovo L340 Wake-on-LAN",
+                  "icon": "mdi:power",
+                  "variant": "action",
+                  "shape": "squircle",
+                  "active_shape": "cookie-7",
+                  "color": "green",
+                  "pill": "Wake",
+                  "tap_action": { "action": "toggle" }
+                },
+                {
+                  "type": "custom:m3-expressive-card",
+                  "entity": "script.tv_launch_moonlight",
+                  "name": "Wake PC & Stream on TV",
+                  "subtitle": "Opens Moonlight on Fire TV",
+                  "icon": "mdi:gamepad-variant",
+                  "variant": "action",
+                  "shape": "cookie-7",
+                  "color": "primary",
+                  "pill": "Launch",
+                  "tap_action": { "action": "call-service", "service": "script.tv_launch_moonlight" }
+                }
+              ]
+            },
+            {
+              "cards": [
+                { "type": "heading", "heading": "Hardware Specs & HASS.Agent", "icon": "mdi:chip" },
+                {
+                  "type": "markdown",
+                  "title": "System Overview",
+                  "content": "- **Host:** `192.168.10.29` (`98:fa:9b:15:76:30`)\n- **Sunshine Server:** Active (Moonlight streaming ready)\n- **HASS.Agent v2.2.1:** Installed on Windows\n\nOnce you sign into HASS.Agent on the Lenovo with your HA URL and token, CPU/GPU temps, RAM load, active game/app, and remote Sleep/Lock commands will populate here."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Swift Dzire 2014 VXi",
+          "path": "car-detail",
+          "subview": true,
+          "theme": "Material You",
+          "type": "sections",
+          "max_columns": 2,
+          "sections": [
+            {
+              "cards": [
+                { "type": "heading", "heading": "Car Telemetry & Controls", "icon": "mdi:car-connected" },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "binary_sensor.driving_swift_dzire", "name": "Swift Dzire Link", "icon": "mdi:car-connected", "variant": "cookie", "shape": "arch", "active_shape": "cookie-7", "color": "indigo" },
+                    { "type": "custom:m3-expressive-card", "entity": "script.car_precool_bedroom", "name": "Pre-Cool Room (24°C)", "subtitle": "Start AC", "icon": "mdi:snowflake", "variant": "cookie", "shape": "cookie-7", "color": "cyan", "tap_action": { "action": "call-service", "service": "script.car_precool_bedroom" } }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "Driving Sensors",
+                  "entities": [
+                    { "entity": "binary_sensor.driving_swift_dzire", "name": "FM Transmitter Link" },
+                    { "entity": "binary_sensor.pixel_8a_android_auto", "name": "Android Auto" },
+                    { "entity": "sensor.pixel_8a_bluetooth_connection", "name": "Bluetooth Devices" },
+                    { "entity": "sensor.pixel_8a_car_speed", "name": "Speed" },
+                    { "entity": "sensor.pixel_8a_geocoded_location", "name": "Location" }
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                { "type": "heading", "heading": "Live Location", "icon": "mdi:map-marker" },
+                { "type": "map", "entities": ["device_tracker.pixel_8a"], "hours_to_show": 6, "default_zoom": 15 }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Epson EcoTank L3250",
+          "path": "printer-detail",
+          "subview": true,
+          "theme": "Material You",
+          "type": "sections",
+          "max_columns": 2,
+          "sections": [
+            {
+              "cards": [
+                { "type": "heading", "heading": "Printer Status & Uptime", "icon": "mdi:printer" },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.epson_printer_l3250", "name": "Printer State", "icon": "mdi:printer", "variant": "cookie", "shape": "squircle", "color": "cyan" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.epson_l3250_series_uptime", "name": "Uptime", "icon": "mdi:timer-outline", "variant": "cookie", "shape": "cookie-7", "color": "teal" }
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                { "type": "heading", "heading": "Network & IPP Info", "icon": "mdi:ip-network" },
+                {
+                  "type": "markdown",
+                  "title": "Epson L3250 Endpoint",
+                  "content": "- **IPP URI:** `https://192.168.10.6:631/ipp/print`\n- **Web Console:** [http://192.168.10.6](http://192.168.10.6)\n- **Note:** EcoTank models use physical sight-windows on the front tanks rather than electronic ink chips, so HA tracks online/printing state and uptime via IPP."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Dreame L10 Prime",
+          "path": "vacuum-detail",
+          "subview": true,
+          "theme": "Material You",
+          "type": "sections",
+          "max_columns": 3,
+          "sections": [
+            {
+              "cards": [
+                { "type": "heading", "heading": "Live Floorplan & Control", "icon": "mdi:map-marker-path" },
+                { "type": "picture-entity", "entity": "camera.l10_prime_map", "name": "Live Cleaning Map", "show_state": false, "show_name": true },
+                {
+                  "type": "tile",
+                  "entity": "vacuum.l10_prime",
+                  "name": "Dreame L10 Prime",
+                  "icon": "mdi:robot-vacuum",
+                  "color": "blue",
+                  "features": [
+                    { "type": "vacuum-commands", "commands": ["start_pause", "stop", "return_home", "locate"] }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "switch.clean_entire_house", "name": "Entire House", "icon": "mdi:home-sweep", "variant": "cookie", "shape": "cookie-7", "color": "primary", "tap_action": { "action": "toggle" } },
+                    { "type": "custom:m3-expressive-card", "entity": "switch.clean_living_room", "name": "Living Room", "icon": "mdi:sofa-outline", "variant": "cookie", "shape": "clover-4", "color": "indigo", "tap_action": { "action": "toggle" } },
+                    { "type": "custom:m3-expressive-card", "entity": "switch.clean_master_bedroom", "name": "Master Bed", "icon": "mdi:bed-king-outline", "variant": "cookie", "shape": "arch", "color": "purple", "tap_action": { "action": "toggle" } },
+                    { "type": "custom:m3-expressive-card", "entity": "switch.clean_bedroom", "name": "Bedroom", "icon": "mdi:bed-outline", "variant": "cookie", "shape": "cookie-9", "color": "teal", "tap_action": { "action": "toggle" } }
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                { "type": "heading", "heading": "Room Settings & Base Station", "icon": "mdi:floor-plan" },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "tile", "entity": "select.l10_prime_cleaning_mode", "name": "Cleaning Mode", "icon": "mdi:broom", "color": "blue" },
+                    { "type": "tile", "entity": "select.l10_prime_suction_level", "name": "Suction Power", "icon": "mdi:fan", "color": "indigo" },
+                    { "type": "tile", "entity": "select.l10_prime_mop_pad_humidity", "name": "Mop Wetness", "icon": "mdi:water-percent", "color": "cyan" },
+                    { "type": "tile", "entity": "select.l10_prime_mopping_type", "name": "Mop Route", "icon": "mdi:gesture-swipe", "color": "teal" },
+                    { "type": "tile", "entity": "select.l10_prime_drying_time", "name": "Drying Time", "icon": "mdi:timer-sand", "color": "amber" },
+                    { "type": "tile", "entity": "number.l10_prime_volume", "name": "Speaker Volume", "icon": "mdi:volume-high", "color": "purple" }
+                  ]
+                },
+                { "type": "tile", "entity": "number.l10_prime_self_clean_area", "name": "Mop Wash Interval (m²)", "icon": "mdi:water-sync", "color": "cyan" },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "Per-Room Preferences",
+                  "entities": [
+                    { "entity": "select.l10_prime_room_3_cleaning_mode", "name": "Living Room Mode" },
+                    { "entity": "select.l10_prime_room_3_cleaning_times", "name": "Living Room Passes" },
+                    { "entity": "select.l10_prime_room_3_suction_level", "name": "Living Room Suction" },
+                    { "entity": "select.l10_prime_room_2_cleaning_mode", "name": "Master Bed Mode" },
+                    { "entity": "select.l10_prime_room_2_cleaning_times", "name": "Master Bed Passes" },
+                    { "entity": "select.l10_prime_room_2_suction_level", "name": "Master Bed Suction" },
+                    { "entity": "select.l10_prime_room_1_cleaning_mode", "name": "Bedroom Mode" },
+                    { "entity": "select.l10_prime_room_1_cleaning_times", "name": "Bedroom Passes" },
+                    { "entity": "select.l10_prime_room_1_suction_level", "name": "Bedroom Suction" }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "button.l10_prime_self_clean", "name": "Wash Mops", "subtitle": "Tap to clean", "icon": "mdi:water-sync", "variant": "cookie", "shape": "cookie-7", "color": "cyan", "tap_action": { "action": "toggle" } },
+                    { "type": "custom:m3-expressive-card", "entity": "button.l10_prime_manual_drying", "name": "Dry Mops", "subtitle": "Tap to dry", "icon": "mdi:hair-dryer", "variant": "cookie", "shape": "clover-4", "color": "amber", "tap_action": { "action": "toggle" } }
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                { "type": "heading", "heading": "Telemetry & Consumables", "icon": "mdi:chart-donut" },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.l10_prime_battery_level", "name": "Battery", "icon": "mdi:battery", "variant": "cookie", "shape": "cookie-7", "color": "green" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.l10_prime_cleaned_area", "name": "Last Area", "icon": "mdi:texture-box", "variant": "cookie", "shape": "clover-4", "color": "primary" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.l10_prime_total_cleaned_area", "name": "Lifetime Area", "icon": "mdi:earth", "variant": "cookie", "shape": "cookie-9", "color": "purple" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.l10_prime_cleaning_count", "name": "Total Runs", "icon": "mdi:counter", "variant": "cookie", "shape": "squircle", "color": "teal" }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "Wear, Base & Toggles",
+                  "entities": [
+                    "sensor.l10_prime_self_wash_base_status",
+                    "sensor.l10_prime_low_water_warning",
+                    "sensor.l10_prime_filter_left",
+                    "sensor.l10_prime_main_brush_left",
+                    "sensor.l10_prime_side_brush_left",
+                    "sensor.l10_prime_mop_pad_left",
+                    "switch.l10_prime_auto_drying",
+                    "switch.l10_prime_carpet_avoidance",
+                    "switch.l10_prime_carpet_boost",
+                    "switch.l10_prime_collision_avoidance",
+                    "switch.l10_prime_dnd",
+                    "switch.l10_prime_child_lock"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Havells Solar & MSEDCL",
+          "path": "solar-detail",
+          "subview": true,
+          "theme": "Material You",
+          "type": "sections",
+          "max_columns": 3,
+          "sections": [
+            {
+              "cards": [
+                { "type": "heading", "heading": "Generation & Nashik Savings", "icon": "mdi:solar-power" },
+                { "type": "sensor", "entity": "sensor.inverter_power", "name": "24h Solar Power Curve", "icon": "mdi:solar-power-variant", "graph": "line", "hours_to_show": 24, "detail": 2 },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.today_solar_savings", "name": "Saved Today", "icon": "mdi:currency-inr", "variant": "cookie", "shape": "cookie-7", "color": "green" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.monthly_solar_savings", "name": "Month Saved", "icon": "mdi:cash-check", "variant": "cookie", "shape": "flower-8", "color": "teal" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.monthly_solar_generation", "name": "Month Yield", "icon": "mdi:calendar-month", "variant": "cookie", "shape": "cookie-9", "color": "amber" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.estimated_msedcl_monthly_bill", "name": "Est. MSEDCL Bill", "icon": "mdi:receipt-text-outline", "variant": "cookie", "shape": "squircle", "color": "orange" }
+                  ]
+                },
+                { "type": "tile", "entity": "input_number.monthly_baseline_consumption_kwh", "name": "Baseline Monthly Usage", "icon": "mdi:tune-variant", "color": "blue-grey" },
+                {
+                  "type": "markdown",
+                  "title": "Nashik MSEDCL LT-I(B) Tariff Slabs",
+                  "content": "- **Fixed Charge:** ₹130/mo (1-Phase)\n- **0–100 Units:** ₹5.56/kWh\n- **101–300 Units:** ₹12.40/kWh\n- **301–500 Units:** ₹16.63/kWh\n- **>500 Units:** ₹19.13/kWh\n- **Electricity Duty:** +16% on total"
+                }
+              ]
+            },
+            {
+              "cards": [
+                { "type": "heading", "heading": "DC Strings (PV1 & PV2)", "icon": "mdi:solar-panel-large" },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.inverter_pv1_power", "name": "PV1 Power", "icon": "mdi:solar-panel", "variant": "cookie", "shape": "cookie-7", "color": "amber" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.inverter_pv2_power", "name": "PV2 Power", "icon": "mdi:solar-panel-large", "variant": "cookie", "shape": "clover-4", "color": "amber" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.nashik_cloud_cover", "name": "Nashik Clouds", "icon": "mdi:weather-partly-cloudy", "variant": "cookie", "shape": "squircle", "color": "cyan" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.nashik_solar_radiation", "name": "Irradiance", "icon": "mdi:sun-wireless", "variant": "cookie", "shape": "flower-8", "color": "orange" }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "String Electricals",
+                  "entities": [
+                    "sensor.inverter_pv_power",
+                    "sensor.inverter_pv1_voltage",
+                    "sensor.inverter_pv1_current",
+                    "sensor.inverter_pv2_voltage",
+                    "sensor.inverter_pv2_current",
+                    "sensor.inverter_today_production",
+                    "sensor.inverter_total_production"
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                { "type": "heading", "heading": "AC Grid & Inverter Health", "icon": "mdi:transmission-tower" },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "Grid & Hardware Diagnostics",
+                  "entities": [
+                    "binary_sensor.inverter_connection",
+                    "sensor.inverter_device_state",
+                    "sensor.inverter_device_fault",
+                    "sensor.inverter_l1_voltage",
+                    "sensor.inverter_l1_current",
+                    "sensor.inverter_frequency",
+                    "sensor.inverter_power_losses",
+                    "sensor.inverter_module_temperature",
+                    "sensor.inverter_radiator_temperature",
+                    "sensor.inverter_insulation_resistance"
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "tile", "entity": "select.inverter_export_surplus_limitation", "name": "Export Limit", "icon": "mdi:transmission-tower-export", "color": "amber" },
+                    { "type": "tile", "entity": "number.inverter_export_surplus_power", "name": "Export Cap (W)", "icon": "mdi:flash-outline", "color": "orange" }
+                  ]
+                },
+                { "type": "tile", "entity": "button.inverter_restart", "name": "Restart Inverter", "icon": "mdi:restart-alert", "color": "red", "tap_action": { "action": "toggle" } }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Samsung WindFree AI AC",
+          "path": "climate-detail",
+          "subview": true,
+          "theme": "Material You",
+          "type": "sections",
+          "max_columns": 2,
+          "sections": [
+            {
+              "cards": [
+                { "type": "heading", "heading": "Thermostat & Climate", "icon": "mdi:air-conditioner" },
+                { "type": "thermostat", "entity": "climate.bedroom_air_conditioner", "name": "Bedroom Air Conditioner" },
+                {
+                  "type": "custom:m3-segmented-buttons",
+                  "buttons": [
+                    { "name": "Auto", "icon": "mdi:fan-auto", "tap_action": { "action": "call-service", "service": "script.ac_fan_auto" } },
+                    { "name": "Low", "icon": "mdi:fan-speed-1", "tap_action": { "action": "call-service", "service": "script.ac_fan_low" } },
+                    { "name": "Med", "icon": "mdi:fan-speed-2", "tap_action": { "action": "call-service", "service": "script.ac_fan_medium" } },
+                    { "name": "High", "icon": "mdi:fan-speed-3", "tap_action": { "action": "call-service", "service": "script.ac_fan_high" } },
+                    { "name": "Turbo", "icon": "mdi:fan-plus", "tap_action": { "action": "call-service", "service": "script.ac_fan_turbo" } }
+                  ]
+                },
+                { "type": "custom:m3-expressive-card", "entity": "script.ac_swing_toggle", "name": "Vertical Swing", "subtitle": "Toggle Fixed / Swing", "icon": "mdi:arrow-oscillating", "variant": "action", "shape": "arch", "color": "cyan", "pill": "Toggle", "tap_action": { "action": "call-service", "service": "script.ac_swing_toggle" } }
+              ]
+            },
+            {
+              "cards": [
+                { "type": "heading", "heading": "Power, Sensors & Options", "icon": "mdi:lightning-bolt" },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.bedroom_air_conditioner_power", "name": "Active Power", "icon": "mdi:flash", "variant": "cookie", "shape": "cookie-7", "color": "amber" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.bedroom_air_conditioner_humidity", "name": "Room Humidity", "icon": "mdi:water-percent", "variant": "cookie", "shape": "clover-4", "color": "cyan" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.bedroom_air_conditioner_temperature", "name": "Room Temp", "icon": "mdi:thermometer", "variant": "cookie", "shape": "arch", "color": "orange" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.bedroom_air_conditioner_energy", "name": "Total Energy", "icon": "mdi:meter-electric", "variant": "cookie", "shape": "cookie-9", "color": "green" }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "AC Hardware Settings",
+                  "entities": [
+                    "switch.bedroom_air_conditioner_display_lighting",
+                    "switch.bedroom_air_conditioner_sound_effect",
+                    "select.bedroom_air_conditioner_dust_filter_alarm_threshold",
+                    "sensor.bedroom_air_conditioner_energy_saved"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Raspberry Pi 4 & Storage",
+          "path": "pi-detail",
+          "subview": true,
+          "theme": "Material You",
+          "type": "sections",
+          "max_columns": 2,
+          "sections": [
+            {
+              "cards": [
+                { "type": "heading", "heading": "Compute & Thermal", "icon": "mdi:raspberry-pi" },
+                { "type": "sensor", "entity": "sensor.system_monitor_processor_temperature", "name": "CPU Temperature (24h)", "icon": "mdi:thermometer", "graph": "line", "hours_to_show": 24, "detail": 2 },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.system_monitor_processor_use", "name": "CPU Load", "icon": "mdi:cpu-64-bit", "variant": "cookie", "shape": "clover-4", "color": "primary" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.system_monitor_memory_usage", "name": "RAM Usage", "icon": "mdi:memory", "variant": "cookie", "shape": "cookie-7", "color": "purple" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.adguard_dns_queries", "name": "DNS Queries", "icon": "mdi:dns", "variant": "cookie", "shape": "squircle", "color": "cyan" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.adguard_block_rate", "name": "Ads Blocked", "icon": "mdi:shield-check", "variant": "cookie", "shape": "flower-8", "color": "green" }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "script.adguard_pause_5m", "name": "Pause AdBlock", "subtitle": "5 min bypass", "icon": "mdi:shield-off-outline", "variant": "cookie", "shape": "arch", "color": "orange", "tap_action": { "action": "call-service", "service": "script.adguard_pause_5m" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.gemini_daily_briefing", "name": "Gemini Briefing", "subtitle": "Send to Pixel", "icon": "mdi:creation", "variant": "cookie", "shape": "cookie-7", "color": "indigo", "tap_action": { "action": "call-service", "service": "script.gemini_daily_briefing" } }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "Homelab Watchdog",
+                  "entities": [
+                    { "entity": "binary_sensor.adguard_protection", "name": "AdGuard DNS Filter" },
+                    { "entity": "binary_sensor.service_music_assistant", "name": "Music Assistant" },
+                    { "entity": "binary_sensor.container_octoprint", "name": "OctoPrint 3D" },
+                    { "entity": "binary_sensor.service_immich", "name": "Immich Photos" },
+                    { "entity": "binary_sensor.service_paperless", "name": "Paperless Docs" },
+                    { "entity": "binary_sensor.service_uptime_kuma", "name": "Uptime Kuma" }
+                  ]
+                },
+                {
+                  "type": "custom:m3-segmented-list",
+                  "title": "Optilink Fiber & LAN Devices",
+                  "entities": [
+                    { "entity": "sensor.optilink_download_mbps", "name": "Fiber Download" },
+                    { "entity": "sensor.optilink_ping_ms", "name": "Internet Ping" },
+                    { "entity": "binary_sensor.lan_optilink_router", "name": "Optilink Router (.1)" },
+                    { "entity": "binary_sensor.lan_re200_extender", "name": "RE200 Extender (.8)" },
+                    { "entity": "binary_sensor.lan_havells_inverter", "name": "Havells Inverter (.22)" },
+                    { "entity": "binary_sensor.lan_fire_tv", "name": "Fire TV Stick (.4)" },
+                    { "entity": "binary_sensor.lan_epson_printer", "name": "Epson L3250 (.6)" }
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                { "type": "heading", "heading": "Attached Storage Drives", "icon": "mdi:harddisk" },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.fast_nvme_storage_used", "name": "Fast NVMe Used", "icon": "mdi:flash", "variant": "cookie", "shape": "cookie-9", "color": "purple" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.fast_nvme_free", "name": "Fast NVMe Free", "icon": "mdi:harddisk", "variant": "cookie", "shape": "squircle", "color": "indigo" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.mass_1tb_storage_used", "name": "Mass 1TB Used", "icon": "mdi:nas", "variant": "cookie", "shape": "flower-8", "color": "teal" },
+                    { "type": "custom:m3-expressive-card", "entity": "sensor.mass_1tb_free", "name": "Mass 1TB Free", "icon": "mdi:database", "variant": "cookie", "shape": "cookie-7", "color": "cyan" }
+                  ]
+                },
+                { "type": "tile", "entity": "sensor.os_root_ssd_free", "name": "OS Root SSD Free", "icon": "mdi:server", "color": "blue" },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    { "type": "custom:m3-expressive-card", "entity": "script.docker_octoprint_start", "name": "Start OctoPrint", "subtitle": "3D Printer", "icon": "mdi:printer-3d", "variant": "cookie", "shape": "cookie-7", "color": "green", "tap_action": { "action": "call-service", "service": "script.docker_octoprint_start" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.docker_octoprint_stop", "name": "Stop OctoPrint", "subtitle": "3D Printer", "icon": "mdi:printer-3d-nozzle-off", "variant": "cookie", "shape": "squircle", "color": "orange", "tap_action": { "action": "call-service", "service": "script.docker_octoprint_stop" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.docker_uptime_kuma_restart", "name": "Fix Uptime Kuma", "subtitle": "Restart container", "icon": "mdi:restart", "variant": "cookie", "shape": "clover-4", "color": "amber", "tap_action": { "action": "call-service", "service": "script.docker_uptime_kuma_restart" } },
+                    { "type": "custom:m3-expressive-card", "entity": "script.docker_immich_restart", "name": "Restart Immich", "subtitle": "Photo server", "icon": "mdi:image-multiple", "variant": "cookie", "shape": "arch", "color": "primary", "tap_action": { "action": "call-service", "service": "script.docker_immich_restart" } }
+                  ]
+                },
+                {
+                  "type": "markdown",
+                  "title": "Homelab Services",
+                  "content": "- **Navidrome Music:** [100.83.26.115:4533](http://100.83.26.115:4533)\n- **Music Assistant:** [100.83.26.115:8095](http://100.83.26.115:8095)\n- **AdGuard Home:** [100.83.26.115:3006](http://100.83.26.115:3006)\n- **Immich Photos:** [gallery.pi.local](http://gallery.pi.local)\n- **Paperless Docs:** [paperless.pi.local](http://paperless.pi.local)\n- **Uptime Kuma:** [kuma.pi.local](http://kuma.pi.local)\n- **Beszel Metrics:** [beszel.pi.local](http://beszel.pi.local)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Music Player",
+          "path": "music-detail",
+          "subview": true,
+          "theme": "Material You",
+          "type": "panel",
+          "cards": [
+            {
+              "type": "custom:m3-music-player"
+            }
+          ]
+        },
+        {
+          "title": "Navidrome",
+          "path": "navidrome-player",
+          "subview": true,
+          "theme": "Material You",
+          "type": "panel",
+          "cards": [
+            {
+              "type": "iframe",
+              "url": "http://100.83.26.115:4534",
+              "aspect_ratio": "100%"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

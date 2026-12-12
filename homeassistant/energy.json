@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "minor_version": 3,
+  "key": "energy",
+  "data": {
+    "energy_sources": [
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.inverter_today_production",
+        "config_entry_solar_forecast": null
+      },
+      {
+        "type": "grid",
+        "stat_energy_from": "sensor.inverter_today_energy_import",
+        "stat_cost": null,
+        "entity_energy_price": null,
+        "number_energy_price": null,
+        "stat_energy_to": "sensor.inverter_today_energy_export",
+        "stat_compensation": null,
+        "entity_energy_price_export": null,
+        "number_energy_price_export": null,
+        "cost_adjustment_day": 0.0
+      }
+    ],
+    "device_consumption": [],
+    "device_consumption_water": []
+  }
+}

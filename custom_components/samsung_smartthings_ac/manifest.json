@@ -1,0 +1,9 @@
+{
+  "domain": "samsung_smartthings_ac",
+  "name": "Samsung SmartThings AC",
+  "codeowners": ["@shreyas"],
+  "documentation": "https://www.home-assistant.io",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "version": "1.0.0"
+}

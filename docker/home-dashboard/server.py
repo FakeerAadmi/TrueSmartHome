@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""Lightweight, zero-dependency dashboard server + Home Assistant proxy for home.pi.local."""
+
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+import json
+import mimetypes
+import os
+import shutil
+import socket
+import threading
+import time
+import urllib.error
+import urllib.request
+
+import alistair
+import theme_proxy
+
+mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
+
+PORT = int(os.environ.get("PORT", "3000"))
+STATIC_DIR = os.environ.get("STATIC_DIR", "/app/static")
+DATA_DIR = os.environ.get("DATA_DIR", "/data")
+CONFIG_PATH = os.path.join(DATA_DIR, "ha_config.json")
+ZIM_DIR = os.environ.get("ZIM_DIR", "/zims")
+DEFAULT_HA_URL = os.environ.get("HA_URL", "http://192.168.10.100:8123")
+
+SERVICES = [
+    {"id": "wiki", "name": "Wikipedia & Knowledge", "sub": "wiki.home.pi.local", "url": "http://wiki.home.pi.local", "probe": "http://kiwix:8080/", "category": "offline"},
+    {"id": "read", "name": "Books & Reading", "sub": "read.home.pi.local", "url": "http://read.home.pi.local", "probe": "http://kavita:5000/", "category": "offline"},
+    {"id": "pdf", "name": "PDF Toolkit", "sub": "pdf.home.pi.local", "url": "http://pdf.home.pi.local", "probe": "http://bentopdf:8080/", "category": "offline"},
+    {"id": "tools", "name": "IT-Tools", "sub": "tools.home.pi.local", "url": "http://tools.home.pi.local", "probe": "http://it-tools:80/", "category": "offline"},
+    {"id": "chef", "name": "CyberChef", "sub": "chef.home.pi.local", "url": "http://chef.home.pi.local", "probe": "http://cyberchef:8000/", "category": "offline"},
+    {"id": "draw", "name": "Excalidraw", "sub": "draw.home.pi.local", "url": "http://draw.home.pi.local", "probe": "http://excalidraw:80/", "category": "offline"},
+    {"id": "photos", "name": "Noodle Gallery", "sub": "photos.home.pi.local", "url": "http://photos.home.pi.local", "probe": "http://gallery-server:2283/api/server/ping", "category": "media"},
+    {"id": "music", "name": "Navidrome Music", "sub": "music.home.pi.local", "url": "http://music.home.pi.local", "probe": "http://192.168.10.100:4533/ping", "category": "media"},
+    {"id": "ha", "name": "Home Assistant", "sub": "ha.home.pi.local", "url": "http://ha.home.pi.local", "probe": "http://192.168.10.100:8123/", "category": "infra"},
+    {"id": "docs", "name": "Paperless Archive", "sub": "docs.home.pi.local", "url": "http://docs.home.pi.local", "probe": "http://paperless:8000/", "category": "infra"},
+    {"id": "dns", "name": "AdGuard DNS", "sub": "dns.home.pi.local", "url": "http://dns.home.pi.local", "probe": "http://192.168.10.100:3006/", "category": "infra"},
+    {"id": "status", "name": "Uptime Kuma", "sub": "status.home.pi.local", "url": "http://status.home.pi.local", "probe": "http://uptime-kuma:3001/", "category": "infra"},
+    {"id": "metrics", "name": "Beszel Metrics", "sub": "metrics.home.pi.local", "url": "http://metrics.home.pi.local", "probe": "http://beszel:8090/", "category": "infra"},
+    {"id": "docker", "name": "Portainer", "sub": "docker.home.pi.local", "url": "http://docker.home.pi.local", "probe": "http://portainer:9000/", "category": "infra"},
+]
+
+_cache_lock = threading.Lock()
+_overview_cache = {
+    "system": {},
+    "zims": {"count": 0, "total_gb": 0.0, "downloading": None},
+    "services": {},
+    "updated_at": 0,
+}
+
+
+def load_ha_config():
+    try:
+        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return {
+                "url": data.get("url") or DEFAULT_HA_URL,
+                "token": data.get("token", ""),
+            }
+    except Exception:
+        return {"url": DEFAULT_HA_URL, "token": os.environ.get("HA_TOKEN", "")}
+
+
+def save_ha_config(url, token):
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+        json.dump({"url": url.rstrip("/"), "token": token.strip()}, f)
+
+
+def read_system_stats():
+    stats = {"load1": 0.0, "mem_used_mb": 0, "mem_total_mb": 0, "temp_c": None, "disk_free_gb": 0.0}
+    try:
+        with open("/proc/loadavg", "r", encoding="utf-8") as f:
+            stats["load1"] = round(float(f.read().split()[0]), 2)
+    except Exception:
+        pass
+    try:
+        meminfo = {}
+        with open("/proc/meminfo", "r", encoding="utf-8") as f:
+            for line in f:
+                parts = line.split(":")
+                if len(parts) == 2:
+                    meminfo[parts[0]] = int(parts[1].strip().split()[0])
+        total = meminfo.get("MemTotal", 0) // 1024
+        avail = meminfo.get("MemAvailable", meminfo.get("MemFree", 0)) // 1024
+        stats["mem_total_mb"] = total
+        stats["mem_used_mb"] = max(0, total - avail)
+    except Exception:
+        pass
+    try:
+        with open("/sys/class/thermal/thermal_zone0/temp", "r", encoding="utf-8") as f:
+            stats["temp_c"] = round(int(f.read().strip()) / 1000.0, 1)
+    except Exception:
+        pass
+    try:
+        usage = shutil.disk_usage("/mnt/storage" if os.path.exists("/mnt/storage") else "/")
+        stats["disk_free_gb"] = round(usage.free / (1024 ** 3), 1)
+    except Exception:
+        pass
+    return stats
+
+
+def read_zim_stats():
+    if not os.path.isdir(ZIM_DIR):
+        return {"count": 0, "total_gb": 0.0, "downloading": None}
+    count = 0
+    total_bytes = 0
+    downloading = None
+    try:
+        for name in os.listdir(ZIM_DIR):
+            full = os.path.join(ZIM_DIR, name)
+            if name.endswith(".zim"):
+                count += 1
+                total_bytes += os.path.getsize(full)
+            elif name.endswith(".zim.part"):
+                downloading = name.replace(".zim.part", "")
+    except Exception:
+        pass
+    return {
+        "count": count,
+        "total_gb": round(total_bytes / (1024 ** 3), 1),
+        "downloading": downloading,
+    }
+
+
+def probe_service(svc):
+    t0 = time.monotonic()
+    try:
+        req = urllib.request.Request(svc["probe"], method="GET")
+        with urllib.request.urlopen(req, timeout=2.0) as resp:
+            ms = int((time.monotonic() - t0) * 1000)
+            return {"up": resp.status < 500, "code": resp.status, "ms": ms}
+    except urllib.error.HTTPError as e:
+        ms = int((time.monotonic() - t0) * 1000)
+        return {"up": e.code < 500, "code": e.code, "ms": ms}
+    except Exception:
+        return {"up": False, "code": 0, "ms": None}
+
+
+def refresh_cache_loop():
+    while True:
+        sys_stats = read_system_stats()
+        zim_stats = read_zim_stats()
+        svc_status = {}
+        threads = []
+
+        def _check(s):
+            svc_status[s["id"]] = probe_service(s)
+
+        for s in SERVICES:
+            t = threading.Thread(target=_check, args=(s,), daemon=True)
+            t.start()
+            threads.append(t)
+        for t in threads:
+            t.join(timeout=2.5)
+
+        with _cache_lock:
+            _overview_cache["system"] = sys_stats
+            _overview_cache["zims"] = zim_stats
+            _overview_cache["services"] = svc_status
+            _overview_cache["updated_at"] = int(time.time())
+
+        time.sleep(8)
+
+
+def ha_request(method, path, body=None):
+    cfg = load_ha_config()
+    if not cfg["token"]:
+        return 401, {"error": "HA_NOT_CONFIGURED"}
+    url = cfg["url"].rstrip("/") + path
+    headers = {
+        "Authorization": f"Bearer {cfg['token']}",
+        "Content-Type": "application/json",
+    }
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=5.0) as resp:
+            raw = resp.read().decode("utf-8")
+            return resp.status, json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", errors="ignore")
+        return e.code, {"error": raw or str(e)}
+    except Exception as e:
+        return 502, {"error": str(e)}
+
+
+class DashboardHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, format, *args):
+        return
+
+    def send_json(self, code, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def read_json_body(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        if length <= 0:
+            return {}
+        raw = self.rfile.read(length).decode("utf-8")
+        return json.loads(raw)
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0]
+
+        if path == "/api/health":
+            return self.send_json(200, {"ok": True})
+
+        if path == "/api/alistair":
+            with _cache_lock:
+                snap = dict(_overview_cache)
+            snap["service_defs"] = [
+                {k: v for k, v in s.items() if k != "probe"} for s in SERVICES
+            ]
+            ha_entities = None
+            cfg = load_ha_config()
+            if cfg.get("token"):
+                code, states = ha_request("GET", "/api/states")
+                if code == 200 and isinstance(states, list):
+                    ha_entities = {
+                        item.get("entity_id", ""): item
+                        for item in states
+                        if item.get("entity_id")
+                    }
+            return self.send_json(200, alistair.pick_remark(DATA_DIR, snap, ha_entities))
+
+        if path == "/api/overview":
+            with _cache_lock:
+                snap = dict(_overview_cache)
+            cfg = load_ha_config()
+            snap["ha_configured"] = bool(cfg["token"])
+            snap["ha_url"] = cfg["url"]
+            snap["service_defs"] = [
+                {k: v for k, v in s.items() if k != "probe"} for s in SERVICES
+            ]
+            return self.send_json(200, snap)
+
+        if path == "/api/ha/summary":
+            code, states = ha_request("GET", "/api/states")
+            if code != 200 or not isinstance(states, list):
+                return self.send_json(code, states)
+            wanted_prefixes = (
+                "climate.bedroom_air_conditioner",
+                "vacuum.l10_prime",
+                "sensor.l10_prime_",
+                "sensor.bedroom_air_conditioner_",
+                "sensor.inverter_",
+                "sensor.monthly_solar_",
+                "sensor.estimated_msedcl_",
+                "switch.clean_",
+                "switch.lenovo_l340_gaming_pc",
+                "binary_sensor.adguard_protection",
+                "sensor.adguard_",
+                "media_player.tv",
+                "sensor.nashik_",
+            )
+            filtered = {}
+            for item in states:
+                eid = item.get("entity_id", "")
+                if eid.startswith(wanted_prefixes):
+                    filtered[eid] = {
+                        "state": item.get("state"),
+                        "attributes": item.get("attributes", {}),
+                        "last_changed": item.get("last_changed"),
+                    }
+            return self.send_json(200, {"entities": filtered})
+
+        # Serve static files
+        rel = "index.html" if path == "/" else path.lstrip("/")
+        full = os.path.realpath(os.path.join(STATIC_DIR, rel))
+        if not full.startswith(os.path.realpath(STATIC_DIR)) or not os.path.isfile(full):
+            full = os.path.join(STATIC_DIR, "index.html")
+        ctype, _ = mimetypes.guess_type(full)
+        with open(full, "rb") as f:
+            data = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", f"{ctype or 'application/octet-stream'}; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", "public, max-age=60")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self):
+        path = self.path.split("?", 1)[0]
+
+        if path == "/api/alistair/event":
+            try:
+                body = self.read_json_body()
+                alistair.record_event(DATA_DIR, body.get("type", ""), body.get("target"))
+                return self.send_json(200, {"ok": True})
+            except Exception as e:
+                return self.send_json(400, {"error": str(e)})
+
+        if path == "/api/ha/config":
+            try:
+                body = self.read_json_body()
+                url = body.get("url") or DEFAULT_HA_URL
+                token = body.get("token", "")
+                if not token.strip():
+                    return self.send_json(400, {"error": "Token is required"})
+                save_ha_config(url, token)
+                code, res = ha_request("GET", "/api/")
+                return self.send_json(200 if code == 200 else 400, {"ok": code == 200, "detail": res})
+            except Exception as e:
+                return self.send_json(400, {"error": str(e)})
+
+        if path.startswith("/api/ha/services/"):
+            parts = path[len("/api/ha/services/"):].split("/", 1)
+            if len(parts) != 2:
+                return self.send_json(400, {"error": "Invalid service path"})
+            domain, service = parts
+            try:
+                body = self.read_json_body()
+            except Exception:
+                body = {}
+            code, res = ha_request("POST", f"/api/services/{domain}/{service}", body)
+            return self.send_json(code, res if isinstance(res, dict) else {"result": res})
+
+        return self.send_json(404, {"error": "Not found"})
+
+
+if __name__ == "__main__":
+    t = threading.Thread(target=refresh_cache_loop, daemon=True)
+    t.start()
+    pt = threading.Thread(target=theme_proxy.start_theme_proxy, daemon=True)
+    pt.start()
+    server = ThreadingHTTPServer(("0.0.0.0", PORT), DashboardHandler)
+    print(f"home-dashboard listening on :{PORT}", flush=True)
+    server.serve_forever()

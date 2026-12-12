@@ -1,0 +1,160 @@
+# Automations for TrueSmartHome
+
+- id: "solar_autonomous_cleaning"
+  alias: "Solar: Free Rooftop Energy Cleaning Prompt"
+  description: "Asks on Pixel 8a whether to start Dreame vacuum when Havells solar generation exceeds 1000W."
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.inverter_power
+      above: 1000
+      for:
+        minutes: 10
+  condition:
+    - condition: time
+      after: "10:30:00"
+      before: "15:00:00"
+    - condition: state
+      entity_id: vacuum.l10_prime
+      state: "docked"
+  action:
+    - service: notify.pixel_8a
+      data:
+        title: "Free Solar Power Ready"
+        message: "Rooftop solar is generating {{ states('sensor.inverter_power') }} W. Start Dreame L10 Prime on free solar power?"
+        data:
+          tag: "solar_vacuum_prompt"
+          actions:
+            - action: "START_SOLAR_CLEAN"
+              title: "Yes, Start Cleaning"
+            - action: "SKIP_SOLAR_CLEAN"
+              title: "No, Skip"
+    - service: notify.persistent_notification
+      data:
+        title: "Free Solar Power Ready"
+        message: "Rooftop solar is generating {{ states('sensor.inverter_power') }} W. Waiting for confirmation on Pixel 8a."
+  mode: single
+
+- id: "solar_cleaning_action_yes"
+  alias: "Solar: Confirm Start Cleaning"
+  description: "Starts Dreame L10 Prime when user taps Yes on the solar cleaning notification."
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "START_SOLAR_CLEAN"
+  action:
+    - service: switch.turn_on
+      target:
+        entity_id: switch.clean_entire_house
+    - service: notify.pixel_8a
+      data:
+        title: "Solar Cleaning Started"
+        message: "Dreame L10 Prime is now cleaning the house on rooftop solar power."
+        data:
+          tag: "solar_vacuum_prompt"
+  mode: single
+
+- id: "solar_cleaning_action_no"
+  alias: "Solar: Skip Cleaning"
+  description: "Dismisses the solar cleaning prompt when user taps No."
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "SKIP_SOLAR_CLEAN"
+  action:
+    - service: notify.pixel_8a
+      data:
+        message: "clear_notification"
+        data:
+          tag: "solar_vacuum_prompt"
+  mode: single
+
+- id: "solar_peak_generation_alert"
+  alias: "Solar: Peak Generation Family Alert"
+  description: "Alerts when solar generation crosses 2.5 kW."
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.inverter_power
+      above: 2500
+      for:
+        minutes: 5
+  action:
+    - service: notify.pixel_8a
+      data:
+        title: "Solar Energy Peaking"
+        message: "Havells Solar is generating {{ states('sensor.inverter_power') }} W! Ideal time to run heavy appliances or ACs."
+    - service: notify.persistent_notification
+      data:
+        title: "Solar Energy Peaking"
+        message: "Havells Solar is generating over 2.5 kW! Ideal time to run washing machine, ACs, or water geysers."
+  mode: single
+
+- id: "solar_high_voltage_warning"
+  alias: "Solar: High Grid Voltage Warning"
+  description: "Warns if grid voltage rises dangerously high."
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.inverter_l1_voltage
+      above: 265
+      for:
+        minutes: 3
+  action:
+    - service: notify.pixel_8a
+      data:
+        title: "High Grid Voltage Alert"
+        message: "Grid voltage is currently {{ states('sensor.inverter_l1_voltage') }} V. Monitor sensitive electronics."
+        data:
+          priority: high
+    - service: notify.persistent_notification
+      data:
+        title: "High Grid Voltage Alert"
+        message: "Grid voltage is currently {{ states('sensor.inverter_l1_voltage') }} V. Monitor sensitive electronics."
+  mode: single
+
+# --- Homelab Watchdogs & Gemini Briefing ---
+- id: "homelab_storage_watchdog"
+  alias: "Homelab: Fast NVMe Storage Alert"
+  description: "Alerts Pixel 8a if Pi 4 Fast NVMe exceeds 90% capacity."
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.fast_nvme_storage_used
+      above: 90
+      for:
+        minutes: 10
+  action:
+    - service: notify.pixel_8a
+      data:
+        title: "Pi 4 Storage Warning"
+        message: "Fast NVMe is at {{ states('sensor.fast_nvme_storage_used') }}% ({{ states('sensor.fast_nvme_free') }} GB free)."
+  mode: single
+
+- id: "homelab_service_down_alert"
+  alias: "Homelab: Container Down Alert"
+  description: "Alerts Pixel 8a if Immich, Paperless, or Uptime Kuma goes offline."
+  trigger:
+    - platform: state
+      entity_id:
+        - binary_sensor.service_immich
+        - binary_sensor.service_paperless
+        - binary_sensor.service_uptime_kuma
+      to: "off"
+      for:
+        minutes: 3
+  action:
+    - service: notify.pixel_8a
+      data:
+        title: "Homelab Service Down"
+        message: "{{ trigger.to_state.attributes.friendly_name }} has been offline for 3 minutes."
+  mode: parallel
+
+- id: "gemini_morning_briefing"
+  alias: "Gemini: 8 AM Daily Briefing"
+  description: "Generates a daily smart home & homelab summary at 8:00 AM."
+  trigger:
+    - platform: time
+      at: "08:00:00"
+  action:
+    - service: script.gemini_daily_briefing
+  mode: single
+

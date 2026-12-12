@@ -1,0 +1,342 @@
+# Home Assistant Core Configuration
+default_config:
+
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+    - ::1
+    - 172.16.0.0/12
+    - 192.168.10.0/24
+    - 100.64.0.0/10
+
+wake_on_lan:
+
+switch:
+  - platform: wake_on_lan
+    name: "Lenovo L340 Gaming PC"
+    mac: "98:fa:9b:15:76:30"
+    host: "192.168.10.29"
+
+# Clean Room-by-Room and Whole House Switches (Exposed to Apple HomeKit & Google Home)
+template:
+  - switch:
+      - name: "Clean Entire House"
+        unique_id: clean_entire_house_switch
+        icon: mdi:home-sweep
+        state: "{{ is_state('vacuum.l10_prime', 'cleaning') }}"
+        turn_on:
+          service: vacuum.start
+          target:
+            entity_id: vacuum.l10_prime
+        turn_off:
+          service: vacuum.return_to_base
+          target:
+            entity_id: vacuum.l10_prime
+
+      - name: "Clean Bedroom"
+        unique_id: clean_bedroom_switch
+        icon: mdi:bed-outline
+        state: "{{ is_state('vacuum.l10_prime', 'cleaning') and 1 in state_attr('vacuum.l10_prime', 'active_segments') | default([]) }}"
+        turn_on:
+          service: dreame_vacuum.vacuum_clean_segment
+          target:
+            entity_id: vacuum.l10_prime
+          data:
+            segments: [1]
+        turn_off:
+          service: vacuum.return_to_base
+          target:
+            entity_id: vacuum.l10_prime
+
+      - name: "Clean Master Bedroom"
+        unique_id: clean_master_bedroom_switch
+        icon: mdi:bed-king-outline
+        state: "{{ is_state('vacuum.l10_prime', 'cleaning') and 2 in state_attr('vacuum.l10_prime', 'active_segments') | default([]) }}"
+        turn_on:
+          service: dreame_vacuum.vacuum_clean_segment
+          target:
+            entity_id: vacuum.l10_prime
+          data:
+            segments: [2]
+        turn_off:
+          service: vacuum.return_to_base
+          target:
+            entity_id: vacuum.l10_prime
+
+      - name: "Clean Living Room"
+        unique_id: clean_living_room_switch
+        icon: mdi:sofa-outline
+        state: "{{ is_state('vacuum.l10_prime', 'cleaning') and 3 in state_attr('vacuum.l10_prime', 'active_segments') | default([]) }}"
+        turn_on:
+          service: dreame_vacuum.vacuum_clean_segment
+          target:
+            entity_id: vacuum.l10_prime
+          data:
+            segments: [3]
+        turn_off:
+          service: vacuum.return_to_base
+          target:
+            entity_id: vacuum.l10_prime
+
+  # Nashik Road MSEDCL LT-I(B) Residential Solar Savings & Bill Estimator
+  - sensor:
+      - name: "Today Solar Savings"
+        unique_id: today_solar_savings_inr
+        unit_of_measurement: "₹"
+        icon: mdi:currency-inr
+        state: >
+          {% set kwh = states('sensor.inverter_today_production') | float(0) %}
+          {# 101-300 slab effective rate (10.80 energy + 1.60 wheeling = 12.40) + 16% electricity duty = 14.38/kWh #}
+          {{ (kwh * 14.38) | round(0) }}
+
+      - name: "Monthly Solar Savings"
+        unique_id: monthly_solar_savings_inr
+        unit_of_measurement: "₹"
+        icon: mdi:cash-check
+        state: >
+          {% set u = states('sensor.monthly_solar_generation') | float(0) %}
+          {% set s1 = [u, 100] | min * 5.56 %}
+          {% set s2 = [[u - 100, 0] | max, 200] | min * 12.40 %}
+          {% set s3 = [[u - 300, 0] | max, 200] | min * 16.63 %}
+          {% set s4 = [u - 500, 0] | max * 19.13 %}
+          {{ ((s1 + s2 + s3 + s4) * 1.16) | round(0) }}
+
+      - name: "Estimated MSEDCL Monthly Bill"
+        unique_id: estimated_msedcl_monthly_bill_inr
+        unit_of_measurement: "₹"
+        icon: mdi:receipt-text-outline
+        state: >
+          {% set base = states('input_number.monthly_baseline_consumption_kwh') | float(350) %}
+          {% set solar = states('sensor.monthly_solar_generation') | float(0) %}
+          {% set net = [base - solar, 0] | max %}
+          {% set fixed = 130.0 %}
+          {% set s1 = [net, 100] | min * 5.56 %}
+          {% set s2 = [[net - 100, 0] | max, 200] | min * 12.40 %}
+          {% set s3 = [[net - 300, 0] | max, 200] | min * 16.63 %}
+          {% set s4 = [net - 500, 0] | max * 19.13 %}
+          {{ ((fixed + s1 + s2 + s3 + s4) * 1.16) | round(0) }}
+
+  - binary_sensor:
+      - name: "Driving Swift Dzire"
+        unique_id: driving_swift_dzire
+        icon: mdi:car-connected
+        device_class: connectivity
+        state: >
+          {{ 'Swift Dzire' in (state_attr('sensor.pixel_8a_bluetooth_connection', 'connected_paired_devices') | string) }}
+
+# Attached Pi Storage Monitoring Sensors
+command_line:
+  - sensor:
+      name: "Fast NVMe Storage Used"
+      unique_id: storage_fast_nvme_usage
+      command: "python3 -c \"import shutil; u=shutil.disk_usage('/mnt/faststorage'); print(round((u.used/u.total)*100, 1))\""
+      unit_of_measurement: "%"
+      icon: mdi:harddisk
+      scan_interval: 60
+
+  - sensor:
+      name: "Mass 1TB Storage Used"
+      unique_id: storage_mass_1tb_usage
+      command: "python3 -c \"import shutil; u=shutil.disk_usage('/mnt/storage'); print(round((u.used/u.total)*100, 1))\""
+      unit_of_measurement: "%"
+      icon: mdi:nas
+      scan_interval: 60
+
+  - sensor:
+      name: "OS Root SSD Free"
+      unique_id: storage_os_root_free
+      command: "python3 -c \"import shutil; u=shutil.disk_usage('/mnt/root'); print(round(u.free/(1024**3), 1))\""
+      unit_of_measurement: "GB"
+      icon: mdi:server
+      scan_interval: 60
+
+  - sensor:
+      name: "Fast NVMe Free"
+      unique_id: storage_fast_nvme_free
+      command: "python3 -c \"import shutil; u=shutil.disk_usage('/mnt/faststorage'); print(round(u.free/(1024**3), 1))\""
+      unit_of_measurement: "GB"
+      icon: mdi:harddisk
+      scan_interval: 60
+
+  - sensor:
+      name: "Mass 1TB Free"
+      unique_id: storage_mass_1tb_free
+      command: "python3 -c \"import shutil; u=shutil.disk_usage('/mnt/storage'); print(round(u.free/(1024**3), 1))\""
+      unit_of_measurement: "GB"
+      icon: mdi:nas
+      scan_interval: 60
+
+  - binary_sensor:
+      name: "Service Immich"
+      unique_id: homelab_service_immich
+      command: "curl -sf http://127.0.0.1:2283/api/server/ping >/dev/null && echo ON || echo OFF"
+      device_class: running
+      scan_interval: 60
+
+  - binary_sensor:
+      name: "Service Paperless"
+      unique_id: homelab_service_paperless
+      command: "curl -sI --max-time 3 http://127.0.0.1:8010 >/dev/null && echo ON || echo OFF"
+      device_class: running
+      scan_interval: 60
+
+  - binary_sensor:
+      name: "Service Uptime Kuma"
+      unique_id: homelab_service_uptime_kuma
+      command: "curl -sI --max-time 3 http://127.0.0.1:3001 >/dev/null && echo ON || echo OFF"
+      device_class: running
+      scan_interval: 60
+
+  - binary_sensor:
+      name: "Service Music Assistant"
+      unique_id: homelab_service_music_assistant
+      command: "curl -sI --max-time 3 http://127.0.0.1:8095 >/dev/null && echo ON || echo OFF"
+      device_class: running
+      scan_interval: 60
+
+  # Optilink Fiber & LAN Device Ping Monitors
+  - sensor:
+      name: "Optilink Ping"
+      unique_id: optilink_ping_ms
+      command: "ping -c 1 -W 2 1.1.1.1 | sed -n 's/.*time=\\([0-9.]*\\).*/\\1/p'"
+      unit_of_measurement: "ms"
+      icon: mdi:speedometer
+      scan_interval: 60
+
+  - sensor:
+      name: "Optilink Download Speed"
+      unique_id: optilink_download_mbps
+      command: "curl -s -o /dev/null -w '%{speed_download}' --max-time 10 'https://speed.cloudflare.com/__down?bytes=10000000' | awk '{printf \"%.1f\", ($1*8)/1000000}'"
+      unit_of_measurement: "Mbps"
+      icon: mdi:download-network
+      scan_interval: 7200
+
+  - binary_sensor:
+      name: "LAN Optilink Router"
+      unique_id: lan_optilink_router
+      command: "ping -c 1 -W 1 192.168.10.1 >/dev/null && echo ON || echo OFF"
+      device_class: connectivity
+      scan_interval: 45
+
+  - binary_sensor:
+      name: "LAN RE200 Extender"
+      unique_id: lan_re200_extender
+      command: "ping -c 1 -W 1 192.168.10.8 >/dev/null && echo ON || echo OFF"
+      device_class: connectivity
+      scan_interval: 45
+
+  - binary_sensor:
+      name: "LAN Havells Inverter"
+      unique_id: lan_havells_inverter
+      command: "ping -c 1 -W 1 192.168.10.22 >/dev/null && echo ON || echo OFF"
+      device_class: connectivity
+      scan_interval: 45
+
+  - binary_sensor:
+      name: "LAN Fire TV Stick"
+      unique_id: lan_fire_tv
+      command: "ping -c 1 -W 1 192.168.10.4 >/dev/null && echo ON || echo OFF"
+      device_class: connectivity
+      scan_interval: 45
+
+  - binary_sensor:
+      name: "LAN Epson L3250"
+      unique_id: lan_epson_printer
+      command: "ping -c 1 -W 1 192.168.10.6 >/dev/null && echo ON || echo OFF"
+      device_class: connectivity
+      scan_interval: 45
+
+# AdGuard Home Local REST Telemetry & Control
+rest:
+  - resource: http://127.0.0.1:3006/control/stats
+    scan_interval: 30
+    sensor:
+      - name: "AdGuard DNS Queries"
+        unique_id: adguard_dns_queries
+        value_template: "{{ value_json.num_dns_queries | int(0) }}"
+        icon: mdi:dns
+      - name: "AdGuard Ads Blocked"
+        unique_id: adguard_ads_blocked
+        value_template: "{{ value_json.num_blocked_filtering | int(0) }}"
+        icon: mdi:shield-check
+      - name: "AdGuard Block Rate"
+        unique_id: adguard_block_rate
+        unit_of_measurement: "%"
+        icon: mdi:percent
+        value_template: >
+          {% set q = value_json.num_dns_queries | float(0) %}
+          {% set b = value_json.num_blocked_filtering | float(0) %}
+          {{ ((b / q) * 100) | round(1) if q > 0 else 0 }}
+
+  - resource: http://127.0.0.1:3006/control/status
+    scan_interval: 30
+    binary_sensor:
+      - name: "AdGuard Protection"
+        unique_id: adguard_protection_active
+        value_template: "{{ value_json.protection_enabled | default(false) }}"
+        device_class: safety
+
+  # Nashik Solar Cloud & Radiation Forecast (Open-Meteo)
+  - resource: "https://api.open-meteo.com/v1/forecast?latitude=19.96&longitude=73.83&current=cloud_cover,shortwave_radiation&timezone=Asia/Kolkata"
+    scan_interval: 900
+    sensor:
+      - name: "Nashik Cloud Cover"
+        unique_id: nashik_cloud_cover
+        value_template: "{{ value_json.current.cloud_cover | int(0) }}"
+        unit_of_measurement: "%"
+        icon: mdi:weather-partly-cloudy
+      - name: "Nashik Solar Irradiance"
+        unique_id: nashik_solar_radiation
+        value_template: "{{ value_json.current.shortwave_radiation | int(0) }}"
+        unit_of_measurement: "W/m²"
+        icon: mdi:sun-wireless
+
+  # Docker Proxy OctoPrint State
+  - resource: http://127.0.0.1:2375/containers/octoprint/json
+    scan_interval: 30
+    binary_sensor:
+      - name: "Container OctoPrint"
+        unique_id: docker_container_octoprint
+        value_template: "{{ value_json.State.Running | default(false) }}"
+        device_class: running
+
+rest_command:
+  adguard_disable:
+    url: http://127.0.0.1:3006/control/dns_config
+    method: POST
+    content_type: "application/json"
+    payload: '{"protection_enabled": false}'
+  adguard_enable:
+    url: http://127.0.0.1:3006/control/dns_config
+    method: POST
+    content_type: "application/json"
+    payload: '{"protection_enabled": true}'
+  docker_action:
+    url: "http://127.0.0.1:2375/containers/{{ container }}/{{ action }}"
+    method: POST
+
+# Monthly Solar Generation Tracker (for Nashik MSEDCL Bill Estimator)
+utility_meter:
+  monthly_solar_generation:
+    source: sensor.inverter_total_production
+    name: "Monthly Solar Generation"
+    cycle: monthly
+
+input_number:
+  monthly_baseline_consumption_kwh:
+    name: "Baseline Monthly Usage (kWh)"
+    initial: 350
+    min: 50
+    max: 1500
+    step: 10
+    unit_of_measurement: "kWh"
+    icon: mdi:home-lightning-bolt-outline
+
