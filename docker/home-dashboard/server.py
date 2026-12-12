@@ -43,6 +43,33 @@ SERVICES = [
     {"id": "docker", "name": "Portainer", "sub": "docker.home.pi.local", "url": "http://docker.home.pi.local", "probe": "http://portainer:9000/", "category": "infra"},
 ]
 
+TAILSCALE_PORTS = {
+    "wiki": 8085,
+    "read": 5005,
+    "pdf": 8091,
+    "tools": 8086,
+    "chef": 8087,
+    "draw": 8089,
+    "photos": 2284,
+    "music": 4533,
+    "ha": 8123,
+    "docker": 9000,
+    "dns": 3006,
+}
+
+TAILSCALE_IP = "100.83.26.115"
+
+
+def is_tailscale_host(host_header):
+    h = (host_header or "").split(":")[0].lower()
+    return h == TAILSCALE_IP or h == "pi" or h.endswith(".ts.net")
+
+
+def service_url_for_request(svc, host_header):
+    if is_tailscale_host(host_header) and svc["id"] in TAILSCALE_PORTS:
+        return f"http://{TAILSCALE_IP}:{TAILSCALE_PORTS[svc['id']]}"
+    return svc["url"]
+
 _cache_lock = threading.Lock()
 _overview_cache = {
     "system": {},
@@ -225,6 +252,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if not ql:
                 return self.send_json(200, results)
 
+            ua = self.headers.get("User-Agent", "")
+            hint = self.headers.get("X-Alistair-Device", "")
+            person, _ = alistair.detect_identity(ua, hint)
+            host_hdr = self.headers.get("Host", "")
+            on_ts = is_tailscale_host(host_hdr)
+
             keywords = {
                 "wiki": "wikipedia encyclopedia offline hindi medical cooking gardening ifixit devdocs",
                 "read": "books ebooks pdfs manuals kavita reading library",
@@ -242,9 +275,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "docker": "portainer containers",
             }
             for s in SERVICES:
+                if s["id"] == "photos" and person != "Shreyas":
+                    continue
                 hay = f"{s['name']} {s['sub']} {keywords.get(s['id'], '')}".lower()
                 if ql in hay:
-                    results["apps"].append({"id": s["id"], "name": s["name"], "url": s["url"]})
+                    results["apps"].append({"id": s["id"], "name": s["name"], "url": service_url_for_request(s, host_hdr)})
 
             home_actions = [
                 {"name": "Toggle Bedroom AC", "keywords": "ac air conditioner bedroom climate cool temp", "domain": "climate", "service": "toggle", "payload": {"entity_id": "climate.bedroom_air_conditioner"}},
@@ -261,19 +296,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if ql in h["name"].lower() or ql in h["keywords"]:
                     results["home"].append(h)
 
+            wiki_base = f"http://{TAILSCALE_IP}:8085" if on_ts else "http://wiki.home.pi.local"
+            read_base = f"http://{TAILSCALE_IP}:5005" if on_ts else "http://read.home.pi.local"
+            music_base = f"http://{TAILSCALE_IP}:4533" if on_ts else "http://music.home.pi.local"
+
             if os.path.isdir(ZIM_DIR):
                 for fname in sorted(os.listdir(ZIM_DIR)):
                     if fname.endswith(".zim") and ql in fname.lower():
                         slug = fname[:-4]
                         pretty = slug.split("_")[0].replace(".stackexchange.com", " StackExchange").title()
-                        results["zims"].append({"name": pretty, "file": fname, "url": f"http://wiki.home.pi.local/viewer#{slug}"})
+                        results["zims"].append({"name": pretty, "file": fname, "url": f"{wiki_base}/viewer#{slug}"})
 
             enc = quote(q)
             results["web"] = [
-                {"name": f'Search "{q}" in Wikipedia', "url": f"http://wiki.home.pi.local/search?pattern={enc}"},
-                {"name": f'Search "{q}" in Reading', "url": f"http://read.home.pi.local/search?queryString={enc}"},
-                {"name": f'Search "{q}" in Photos', "url": f"http://photos.home.pi.local/search?query={enc}"},
-                {"name": f'Search "{q}" in Music', "url": f"http://music.home.pi.local/app/#/song?filter=%7B%22title%22%3A%22{enc}%22%7D"},
+                {"name": f'Search "{q}" in Wikipedia', "url": f"{wiki_base}/search?pattern={enc}"},
+                {"name": f'Search "{q}" in Reading', "url": f"{read_base}/search?queryString={enc}"},
+                {"name": f'Search "{q}" in Music', "url": f"{music_base}/app/#/song?filter=%7B%22title%22%3A%22{enc}%22%7D"},
             ]
             return self.send_json(200, results)
 
@@ -301,10 +339,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
             with _cache_lock:
                 snap = dict(_overview_cache)
             cfg = load_ha_config()
+            ua = self.headers.get("User-Agent", "")
+            hint = self.headers.get("X-Alistair-Device", "")
+            person, _ = alistair.detect_identity(ua, hint)
+            host_hdr = self.headers.get("Host", "")
             snap["ha_configured"] = bool(cfg["token"])
             snap["ha_url"] = cfg["url"]
             snap["service_defs"] = [
-                {k: v for k, v in s.items() if k != "probe"} for s in SERVICES
+                {
+                    "id": s["id"],
+                    "name": s["name"],
+                    "sub": s["sub"],
+                    "url": service_url_for_request(s, host_hdr),
+                    "category": s["category"],
+                }
+                for s in SERVICES
+                if not (s["id"] == "photos" and person != "Shreyas")
             ]
             return self.send_json(200, snap)
 

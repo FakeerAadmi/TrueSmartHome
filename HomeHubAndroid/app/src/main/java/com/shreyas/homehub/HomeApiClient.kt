@@ -109,7 +109,11 @@ object HomeApiClient {
 
   fun fetchOverview(): Pair<Boolean, List<ServiceDef>> {
     val base = resolveBaseUrl()
-    val req = Request.Builder().url("$base/api/overview").get().build()
+    val req = Request.Builder()
+      .url("$base/api/overview")
+      .header("X-Alistair-Device", android.os.Build.MODEL ?: "Pixel 8a")
+      .get()
+      .build()
     client.newCall(req).execute().use { resp ->
       val root = JSONObject(resp.body?.string().orEmpty())
       val haConfigured = root.optBoolean("ha_configured", false)
@@ -219,7 +223,11 @@ object HomeApiClient {
     if (query.isBlank()) return emptyList()
     val base = resolveBaseUrl()
     val enc = java.net.URLEncoder.encode(query, "UTF-8")
-    val req = Request.Builder().url("$base/api/search?q=$enc").get().build()
+    val req = Request.Builder()
+      .url("$base/api/search?q=$enc")
+      .header("X-Alistair-Device", android.os.Build.MODEL ?: "Pixel 8a")
+      .get()
+      .build()
     client.newCall(req).execute().use { resp ->
       if (!resp.isSuccessful) return emptyList()
       val root = JSONObject(resp.body?.string().orEmpty())

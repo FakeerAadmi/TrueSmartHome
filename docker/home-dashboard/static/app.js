@@ -389,7 +389,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const q = searchInput.value.trim();
     if (q) {
       trackEvent("search", q);
-      window.open(`http://wiki.home.pi.local/search?pattern=${encodeURIComponent(q)}`, "_blank", "noopener");
+      const wikiBase = window.location.hostname === "100.83.26.115" || window.location.hostname === "pi"
+        ? "http://100.83.26.115:8085"
+        : "http://wiki.home.pi.local";
+      window.open(`${wikiBase}/search?pattern=${encodeURIComponent(q)}`, "_blank", "noopener");
     }
   });
 

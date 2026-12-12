@@ -369,7 +369,8 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
                     if (q.isNotEmpty()) {
                       scope.launch(Dispatchers.IO) { HomeApiClient.trackEvent("search", q) }
                       val encoded = URLEncoder.encode(q, "UTF-8")
-                      activeWebUrl = "http://wiki.home.pi.local/search?pattern=$encoded"
+                      val wikiBase = if (HomeApiClient.activeBaseUrl.contains("100.83.26.115")) "http://100.83.26.115:8085" else "http://wiki.home.pi.local"
+                      activeWebUrl = "$wikiBase/search?pattern=$encoded"
                     }
                   }),
                   modifier = Modifier.fillMaxWidth(),
@@ -627,8 +628,10 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
       // Library & Tools
       item {
         val q = query.trim().lowercase()
+        val allowedIds = if (services.isEmpty()) null else services.map { it.id }.toSet()
         val filtered = PRIMARY_APPS.filter {
-          q.isEmpty() || it.name.lowercase().contains(q) || it.desc.lowercase().contains(q)
+          (allowedIds == null || it.id in allowedIds) &&
+            (q.isEmpty() || it.name.lowercase().contains(q) || it.desc.lowercase().contains(q))
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
           Text(

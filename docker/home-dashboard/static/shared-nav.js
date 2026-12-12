@@ -7,7 +7,6 @@
     { label: "Wikipedia", href: "http://wiki.home.pi.local" },
     { label: "Reading", href: "http://read.home.pi.local" },
     { label: "PDF", href: "http://pdf.home.pi.local" },
-    { label: "Photos", href: "http://photos.home.pi.local" },
     { label: "Music", href: "http://music.home.pi.local" },
     { label: "Tools", href: "http://tools.home.pi.local" },
   ];
