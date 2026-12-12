@@ -91,6 +91,127 @@ button, .btn {
 }
 
 /* ---------------- Kiwix (wiki.home.pi.local) ---------------- */
+html[data-pi-app="wiki"] body,
+html[data-pi-app="wiki"] .kiwixHomeBody,
+html[data-pi-app="wiki"] .book__list {
+  background-color: var(--pi-bg) !important;
+  color: var(--pi-text) !important;
+}
+
+html[data-pi-app="wiki"] .kiwixNav {
+  background-color: var(--pi-glass) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-bottom: 1px solid var(--pi-hairline) !important;
+  box-shadow: none !important;
+  padding: 14px 20px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+}
+
+html[data-pi-app="wiki"] #feedLink,
+html[data-pi-app="wiki"] #uiLanguageSelectorButton,
+html[data-pi-app="wiki"] #kiwixfooter,
+html[data-pi-app="wiki"] #fadeOut {
+  display: none !important;
+}
+
+html[data-pi-app="wiki"] .kiwixNav__filters {
+  display: flex !important;
+  gap: 8px !important;
+}
+
+html[data-pi-app="wiki"] .kiwixNav__kiwixFilter {
+  background-color: rgba(18, 18, 21, 0.9) !important;
+  color: var(--pi-text) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  border-radius: 999px !important;
+  padding: 7px 14px !important;
+  font-size: 13px !important;
+}
+
+html[data-pi-app="wiki"] #kiwixSearchForm {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex: 1 1 260px !important;
+  max-width: 420px !important;
+}
+
+html[data-pi-app="wiki"] #searchFilter {
+  flex: 1 !important;
+  background-color: rgba(18, 18, 21, 0.9) !important;
+  color: var(--pi-text) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  border-radius: 999px !important;
+  padding: 9px 16px !important;
+  font-size: 14px !important;
+  box-shadow: none !important;
+}
+
+html[data-pi-app="wiki"] #searchButton {
+  background-color: #f5f5f7 !important;
+  color: #0e0e10 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 9px 16px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+html[data-pi-app="wiki"] .kiwixHomeBody {
+  max-width: 1020px !important;
+  margin: 24px auto 0 !important;
+  padding: 0 16px !important;
+}
+
+html[data-pi-app="wiki"] .book,
+html[data-pi-app="wiki"] .book__background {
+  background-color: var(--pi-glass) !important;
+  background-image: none !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+  color: var(--pi-text) !important;
+  transition: background-color 220ms ease !important;
+}
+
+html[data-pi-app="wiki"] .book:hover {
+  background-color: var(--pi-glass-hover) !important;
+}
+
+html[data-pi-app="wiki"] .book__title {
+  font-family: "Instrument Serif", "New York", Georgia, serif !important;
+  font-size: 1.32rem !important;
+  font-weight: 400 !important;
+  color: var(--pi-text) !important;
+}
+
+html[data-pi-app="wiki"] .book__description,
+html[data-pi-app="wiki"] .book__info,
+html[data-pi-app="wiki"] .kiwixHomeBody__results {
+  color: var(--pi-muted) !important;
+  font-size: 0.85rem !important;
+}
+
+html[data-pi-app="wiki"] .book__icon {
+  border-radius: 10px !important;
+}
+
+html[data-pi-app="wiki"] .book__tags,
+html[data-pi-app="wiki"] .tagFilterLabel {
+  display: none !important;
+}
+
 html[data-pi-app="wiki"] #content,
 html[data-pi-app="wiki"] .mw-body,
 html[data-pi-app="wiki"] main,
