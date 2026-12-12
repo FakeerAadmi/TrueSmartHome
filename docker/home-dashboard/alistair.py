@@ -245,6 +245,55 @@ MEMORY_LINES = {
     ],
 }
 
+DEVICE_LINES = {
+    "Pixel 8a": [
+        "Back on the Pixel 8a, Shreyas? Putting off opening the MacBook, are we?",
+        "Good {tod}, Shreyas. Checking the house from your Pixel 8a—very on-the-move.",
+        "Ah, the Pixel 8a checks in. Everything's upright while you're wandering about.",
+    ],
+    "MacBook": [
+        "On the MacBook, Shreyas. I trust you're doing something productive and not merely rearranging twenty browser tabs.",
+        "Good {tod}, Shreyas. MacBook's awake, servers are humming, and your tea is still purely theoretical.",
+        "Ah, the MacBook. Now we're pretending to be terribly serious, are we?",
+    ],
+    "Lenovo": [
+        "On the Lenovo, Shreyas? Careful—that GTX 1650 is already doing the heavy lifting for your photos.",
+        "Good {tod}, Shreyas. Visiting from the Lenovo—nice to see the big machine earning its electricity.",
+    ],
+    "Varsha": [
+        "Good {tod}, Varsha. I've kept the house tidy, and Cooking and Gardening are ready whenever you'd like.",
+        "Lovely to see you, Varsha. Everything is working smoothly on the Nord—no internet needed for your reading.",
+        "Ah, Varsha! Do make yourself comfortable. If Shreyas has been hogging the Wi-Fi, you have my full permission to blame him.",
+        "A very pleasant {tod} to you, Varsha. Wikipedia, Hindi articles, and recipes are all waiting right below.",
+        "Good {tod}, Mrs. Varsha. The home is peaceful, the lights are behaving, and everything's right where you left it.",
+    ],
+    "Shravani": [
+        "Well, well—Shravani! Back from Thane for the weekend, or still lingering after yesterday's visit?",
+        "Ah, Shravani's iPhone 16 graces the network. Do tell me the drive in from Thane wasn't too dreadful.",
+        "Good {tod}, Shravani. Lovely to have you around this weekend—Shreyas's servers were starting to miss civilised company.",
+        "Shravani! Visiting from Thane again? Make yourself at home; the Wi-Fi's fast and Alistair is entirely at your service.",
+        "Always a pleasure, Shravani. I've kept the place spotless since yesterday.",
+    ],
+}
+
+
+def detect_identity(user_agent="", device_hint=""):
+    ua = (user_agent or "").lower()
+    hint = (device_hint or "").lower()
+    combined = f"{hint} {ua}"
+    if "iphone" in combined:
+        return "Shravani", "iPhone 16"
+    if "pixel 8a" in combined or "pixel" in combined:
+        return "Shreyas", "Pixel 8a"
+    if "iv2201" in combined or "oneplus" in combined or "nord" in combined or ("android" in combined and "pixel" not in combined):
+        return "Varsha", "OnePlus Nord CE 2"
+    if "macintosh" in combined or "mac os x" in combined:
+        return "Shreyas", "MacBook"
+    if "windows" in combined:
+        return "Shreyas", "Lenovo"
+    return "Shreyas", "Home"
+
+
 SLIPUP_SCRIPTS = [
     {
         "prefix": "Good {tod}, Shreyas. Everything is running smoothly—well, mostly, if you ignore ",
@@ -369,18 +418,25 @@ def _time_bucket(hour):
     return "late_night", "evening"
 
 
-def pick_remark(data_dir, overview=None, ha_entities=None):
+def pick_remark(data_dir, overview=None, ha_entities=None, user_agent="", device_hint=""):
     now = datetime.now()
     bucket, tod = _time_bucket(now.hour)
     hour_str = now.strftime("%-I:%M %p")
+    person, device = detect_identity(user_agent, device_hint)
 
     candidates = []
 
-    # 1. General + time-of-day lines (always available)
+    # 1. General + time-of-day lines (adapted to detected person!)
     for line in GENERAL_LINES:
-        candidates.append(line.format(tod=tod))
+        candidates.append(line.format(tod=tod).replace("Shreyas", person))
     for line in TIME_LINES.get(bucket, []):
-        candidates.append(line.format(tod=tod, hour_str=hour_str))
+        candidates.append(line.format(tod=tod, hour_str=hour_str).replace("Shreyas", person))
+
+    # 1b. Personalized device & family lines (weighted so Alistair feels genuinely observant)
+    dev_key = person if person in ("Varsha", "Shravani") else device
+    for l in DEVICE_LINES.get(dev_key, []):
+        formatted = l.format(tod=tod)
+        candidates.extend([formatted, formatted, formatted])
 
     # 2. Pi & ZIM context
     sys = (overview or {}).get("system") or {}
@@ -472,18 +528,20 @@ def pick_remark(data_dir, overview=None, ha_entities=None):
             ]
             if fresh_slips:
                 s = random.choice(fresh_slips)
-                prefix = s["prefix"].format(tod=tod)
+                prefix = s["prefix"].format(tod=tod).replace("Shreyas", person)
                 slipup_payload = {
                     "prefix": prefix,
-                    "slip": s["slip"],
-                    "correction": s["correction"],
+                    "slip": s["slip"].replace("Shreyas", person),
+                    "correction": s["correction"].replace("Shreyas", person),
                 }
-                choice = prefix + s["correction"]
+                choice = prefix + slipup_payload["correction"]
                 _recent_lines.append(choice)
                 if len(_recent_lines) > _MAX_RECENT:
                     _recent_lines.pop(0)
                 return {
                     "name": "Alistair",
+                    "person": person,
+                    "device": device,
                     "line": choice,
                     "slipup": slipup_payload,
                     "bucket": bucket,
@@ -499,6 +557,8 @@ def pick_remark(data_dir, overview=None, ha_entities=None):
 
     return {
         "name": "Alistair",
+        "person": person,
+        "device": device,
         "line": choice,
         "slipup": None,
         "bucket": bucket,

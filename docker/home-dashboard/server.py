@@ -232,7 +232,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         for item in states
                         if item.get("entity_id")
                     }
-            return self.send_json(200, alistair.pick_remark(DATA_DIR, snap, ha_entities))
+            ua = self.headers.get("User-Agent", "")
+            hint = self.headers.get("X-Alistair-Device", "")
+            return self.send_json(200, alistair.pick_remark(DATA_DIR, snap, ha_entities, user_agent=ua, device_hint=hint))
 
         if path == "/api/overview":
             with _cache_lock:

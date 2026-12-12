@@ -100,12 +100,28 @@ async function animateAlistair(data) {
   }
 }
 
+function showTypingDots() {
+  const el = document.getElementById("greeting");
+  el.innerHTML = `<span class="typing-dots" aria-label="Alistair is typing"><i></i><i></i><i></i></span>`;
+}
+
 async function loadAlistair() {
+  const runId = ++_typeRunId;
+  showTypingDots();
   try {
-    const res = await fetch("/api/alistair");
-    if (!res.ok) return;
+    const [res] = await Promise.all([
+      fetch("/api/alistair"),
+      sleep(420),
+    ]);
+    if (!res.ok || runId !== _typeRunId) return;
     const data = await res.json();
+    if (runId !== _typeRunId) return;
+    if (data.device) {
+      const label = document.getElementById("steward-name");
+      if (label) label.textContent = `Alistair · ${data.device}`;
+    }
     if (data.line) {
+      _typeRunId--; // restore so animateAlistair owns next id
       animateAlistair(data);
     }
   } catch (_) {}

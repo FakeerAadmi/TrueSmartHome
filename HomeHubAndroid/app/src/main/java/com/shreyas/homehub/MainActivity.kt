@@ -12,6 +12,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -125,8 +135,9 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
   val accent = if (isDark) Color(0xFFF5F5F7) else Color(0xFF1D1D1F)
   val accentInk = if (isDark) Color(0xFF0A0A0C) else Color(0xFFFFFFFF)
 
-  var alistairReply by remember { mutableStateOf(AlistairReply("Right then, Shreyas.")) }
-  var alistairDisplay by remember { mutableStateOf("Right then, Shreyas.") }
+  var alistairReply by remember { mutableStateOf<AlistairReply?>(null) }
+  var alistairDisplay by remember { mutableStateOf("") }
+  var alistairThinking by remember { mutableStateOf(true) }
   var services by remember { mutableStateOf<List<ServiceDef>>(emptyList()) }
   var haConfigured by remember { mutableStateOf(false) }
   var haSummary by remember { mutableStateOf<HaSummary?>(null) }
@@ -145,7 +156,8 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
   }
 
   LaunchedEffect(alistairReply) {
-    val reply = alistairReply
+    val reply = alistairReply ?: return@LaunchedEffect
+    alistairThinking = false
     val slip = reply.slipup
     if (slip != null && slip.prefix.isNotEmpty() && slip.slip.isNotEmpty()) {
       val draft = slip.prefix + slip.slip
@@ -177,9 +189,21 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
   }
 
   fun refreshData(includeAlistair: Boolean = false) {
+    if (includeAlistair) {
+      alistairThinking = true
+    }
     scope.launch(Dispatchers.IO) {
       if (includeAlistair) {
-        runCatching { HomeApiClient.fetchAlistairReply() }.onSuccess { alistairReply = it }
+        val start = System.currentTimeMillis()
+        val fetched = runCatching { HomeApiClient.fetchAlistairReply() }.getOrNull()
+        val elapsed = System.currentTimeMillis() - start
+        if (elapsed < 450L) delay(450L - elapsed)
+        if (fetched != null) {
+          alistairReply = fetched
+        } else {
+          alistairThinking = false
+          if (alistairDisplay.isEmpty()) alistairDisplay = "House is upright, Shreyas."
+        }
       }
       runCatching { HomeApiClient.fetchOverview() }.onSuccess { (haCfg, defs) ->
         haConfigured = haCfg
@@ -270,22 +294,36 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
 
           Spacer(modifier = Modifier.height(22.dp))
 
-          // Generous Hero Space for Alistair's Remark (live typing & slip-up backspace)
+          // Generous Hero Space for Alistair's Remark (3-dot wave -> live typing & slip-up backspace)
           Box(
             modifier = Modifier
               .fillMaxWidth()
               .defaultMinSize(minHeight = 96.dp)
+              .animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessLow))
               .clickable { refreshData(includeAlistair = true) },
             contentAlignment = Alignment.CenterStart,
           ) {
-            Text(
-              text = alistairDisplay,
-              color = textPrimary,
-              fontFamily = InstrumentSerif,
-              fontSize = 31.sp,
-              lineHeight = 37.sp,
-              letterSpacing = (-0.3).sp,
-            )
+            AnimatedContent(
+              targetState = alistairThinking,
+              transitionSpec = {
+                fadeIn(tween(280, easing = FastOutSlowInEasing)) togetherWith
+                  fadeOut(tween(200, easing = FastOutSlowInEasing))
+              },
+              label = "alistair_thinking",
+            ) { thinking ->
+              if (thinking) {
+                TypingDotsWave(color = textMuted)
+              } else {
+                Text(
+                  text = alistairDisplay,
+                  color = textPrimary,
+                  fontFamily = InstrumentSerif,
+                  fontSize = 31.sp,
+                  lineHeight = 37.sp,
+                  letterSpacing = (-0.3).sp,
+                )
+              }
+            }
           }
 
           Spacer(modifier = Modifier.height(22.dp))
@@ -652,6 +690,35 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
 }
 
 @Composable
+private fun TypingDotsWave(color: Color) {
+  val transition = rememberInfiniteTransition(label = "dots_wave")
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(7.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = Modifier.padding(vertical = 12.dp),
+  ) {
+    repeat(3) { index ->
+      val offsetY by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = -7f,
+        animationSpec = infiniteRepeatable(
+          animation = tween(durationMillis = 520, delayMillis = index * 140, easing = FastOutSlowInEasing),
+          repeatMode = RepeatMode.Reverse,
+        ),
+        label = "dot_$index",
+      )
+      Box(
+        modifier = Modifier
+          .offset(y = offsetY.dp)
+          .size(7.dp)
+          .clip(CircleShape)
+          .background(color),
+      )
+    }
+  }
+}
+
+@Composable
 private fun SoftPill(
   text: String,
   active: Boolean,
@@ -661,15 +728,25 @@ private fun SoftPill(
   hairline: Color,
   onClick: () -> Unit,
 ) {
+  val bgColor by animateColorAsState(
+    targetValue = if (active) accent else Color.Transparent,
+    animationSpec = tween(260, easing = FastOutSlowInEasing),
+    label = "pill_bg",
+  )
+  val fgColor by animateColorAsState(
+    targetValue = if (active) accentInk else textPrimary,
+    animationSpec = tween(260, easing = FastOutSlowInEasing),
+    label = "pill_fg",
+  )
   Box(
     modifier = Modifier
       .clip(CircleShape)
-      .background(if (active) accent else Color.Transparent)
+      .background(bgColor)
       .border(1.dp, if (active) Color.Transparent else hairline, CircleShape)
       .clickable(onClick = onClick)
       .padding(horizontal = 11.dp, vertical = 6.dp),
   ) {
-    Text(text, color = if (active) accentInk else textPrimary, fontFamily = JakartaSans, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+    Text(text, color = fgColor, fontFamily = JakartaSans, fontSize = 11.sp, fontWeight = FontWeight.Medium)
   }
 }
 

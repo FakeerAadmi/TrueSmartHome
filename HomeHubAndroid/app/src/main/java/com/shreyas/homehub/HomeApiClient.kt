@@ -76,7 +76,11 @@ object HomeApiClient {
 
   fun fetchAlistairReply(): AlistairReply {
     val base = resolveBaseUrl()
-    val req = Request.Builder().url("$base/api/alistair").get().build()
+    val req = Request.Builder()
+      .url("$base/api/alistair")
+      .header("X-Alistair-Device", android.os.Build.MODEL ?: "Pixel 8a")
+      .get()
+      .build()
     client.newCall(req).execute().use { resp ->
       val root = JSONObject(resp.body?.string().orEmpty())
       val line = root.optString("line", "House is upright, Shreyas.")
