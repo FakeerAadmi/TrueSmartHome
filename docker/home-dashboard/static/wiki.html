@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Wikipedia &amp; Library</title>
+  <link rel="stylesheet" href="/wiki.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="title-block">
+        <a class="back-link" href="http://home.pi.local" id="home-back">Home</a>
+        <h1>Offline Library</h1>
+        <p class="subtitle">Encyclopedias, manuals, and guides</p>
+      </div>
+
+      <div class="controls">
+        <form class="spotlight" id="wiki-search-form" action="/search" method="GET" role="search">
+          <svg class="spotlight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input
+            id="wiki-search-input"
+            name="pattern"
+            type="search"
+            placeholder="Search Wikipedia &amp; all books"
+            autocomplete="off"
+            aria-label="Search Wikipedia and all books"
+          />
+        </form>
+
+        <button class="circle-btn" id="theme-toggle" type="button" title="Appearance" aria-label="Toggle appearance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="filter-bar" role="tablist" aria-label="Filter library">
+      <button class="filter-pill active" data-filter="all" type="button">All</button>
+      <button class="filter-pill" data-filter="eng" type="button">English</button>
+      <button class="filter-pill" data-filter="hin" type="button">Hindi</button>
+      <button class="filter-pill" data-filter="docs" type="button">Docs</button>
+    </div>
+
+    <section class="group" aria-labelledby="main-heading">
+      <h2 class="group-title" id="main-heading">Knowledge &amp; Reference</h2>
+      <div class="glass-panel shelf-grid" id="main-shelf"></div>
+    </section>
+
+    <section class="group hidden" id="docs-section" aria-labelledby="docs-heading">
+      <h2 class="group-title" id="docs-heading">Developer Docs</h2>
+      <div class="glass-panel shelf-grid compact" id="docs-shelf"></div>
+    </section>
+  </main>
+
+  <script src="/wiki.js" defer></script>
+</body>
+</html>

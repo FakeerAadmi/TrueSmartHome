@@ -305,7 +305,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     if fname.endswith(".zim") and ql in fname.lower():
                         slug = fname[:-4]
                         pretty = slug.split("_")[0].replace(".stackexchange.com", " StackExchange").title()
-                        results["zims"].append({"name": pretty, "file": fname, "url": f"{wiki_base}/viewer#{slug}"})
+                        results["zims"].append({"name": pretty, "file": fname, "url": f"{wiki_base}/content/{slug}/"})
 
             enc = quote(q)
             results["web"] = [

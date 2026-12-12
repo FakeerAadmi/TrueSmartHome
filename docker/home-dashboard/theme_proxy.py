@@ -3,11 +3,73 @@
 
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import http.client
+import json
+import mimetypes
 import os
 import re
+import threading
 import time
+import xml.etree.ElementTree as ET
 
 PROXY_PORT = int(os.environ.get("THEME_PROXY_PORT", "3001"))
+STATIC_DIR = os.environ.get("STATIC_DIR", "/app/static")
+
+mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
+
+_catalog_lock = threading.Lock()
+_catalog_cache = {"entries": [], "ts": 0}
+
+
+def fetch_wiki_catalog():
+    now = time.time()
+    with _catalog_lock:
+        if _catalog_cache["entries"] and now - _catalog_cache["ts"] < 30:
+            return _catalog_cache["entries"]
+    try:
+        conn = http.client.HTTPConnection("kiwix", 8080, timeout=15)
+        conn.request("GET", "/catalog/v2/entries?count=-1")
+        resp = conn.getresponse()
+        xml_bytes = resp.read()
+        root = ET.fromstring(xml_bytes)
+        ns = {"a": "http://www.w3.org/2005/Atom"}
+        entries = []
+        for entry in root.findall("a:entry", ns):
+            title = entry.findtext("a:title", "", ns)
+            summary = entry.findtext("a:summary", "", ns)
+            language = entry.findtext("a:language", "", ns)
+            name = entry.findtext("a:name", "", ns)
+            flavour = entry.findtext("a:flavour", "", ns)
+            icon = ""
+            href = ""
+            for link in entry.findall("a:link", ns):
+                rel = link.attrib.get("rel", "")
+                ltype = link.attrib.get("type", "")
+                if "thumbnail" in rel:
+                    icon = link.attrib.get("href", "")
+                elif ltype == "text/html":
+                    href = link.attrib.get("href", "")
+            if href and not href.endswith("/"):
+                href += "/"
+            entries.append({
+                "title": title,
+                "summary": summary,
+                "language": language,
+                "name": name,
+                "flavour": flavour,
+                "icon": icon,
+                "href": href,
+            })
+        # Keep non-devdocs first, sorted cleanly
+        entries.sort(key=lambda e: (e["name"].startswith("devdocs_"), e["language"] != "eng", e["title"].lower()))
+        with _catalog_lock:
+            _catalog_cache["entries"] = entries
+            _catalog_cache["ts"] = now
+        return entries
+    except Exception:
+        with _catalog_lock:
+            return _catalog_cache["entries"]
 
 UPSTREAMS = {
     "wiki.home.pi.local": ("kiwix", 8080),
@@ -61,8 +123,42 @@ class ThemeProxyHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         return
 
+    def _serve_local_static(self, rel_path):
+        full = os.path.realpath(os.path.join(STATIC_DIR, rel_path))
+        if not full.startswith(os.path.realpath(STATIC_DIR)) or not os.path.isfile(full):
+            self.send_error(404, "Not found")
+            return
+        ctype, _ = mimetypes.guess_type(full)
+        with open(full, "rb") as f:
+            data = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", f"{ctype or 'application/octet-stream'}; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "public, max-age=60")
+        self.end_headers()
+        self.wfile.write(data)
+
     def _proxy(self):
         host = (self.headers.get("Host") or "").split(":")[0].lower()
+        req_path = self.path.split("?", 1)[0]
+
+        if host in ("wiki.home.pi.local", "wiki.pi.local"):
+            if req_path == "/" and self.command == "GET":
+                return self._serve_local_static("wiki.html")
+            if req_path in ("/wiki.css", "/wiki.js"):
+                return self._serve_local_static(req_path.lstrip("/"))
+            if req_path.startswith("/fonts/"):
+                return self._serve_local_static(req_path.lstrip("/"))
+            if req_path == "/api/wiki/catalog":
+                payload = json.dumps({"entries": fetch_wiki_catalog()}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(payload)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(payload)
+                return
+
         target = UPSTREAMS.get(host)
         if not target:
             self.send_error(502, f"Unknown upstream host: {host}")
