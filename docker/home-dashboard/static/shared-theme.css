@@ -173,20 +173,73 @@ html[data-pi-app="wiki"] .kiwixHomeBody {
 }
 
 html[data-pi-app="wiki"] .book,
-html[data-pi-app="wiki"] .book__background {
+html[data-pi-app="wiki"] .book__wrapper,
+html[data-pi-app="wiki"] .book__link,
+html[data-pi-app="wiki"] .book__link__wrapper,
+html[data-pi-app="wiki"] .book__background,
+html[data-pi-app="wiki"] .book__header,
+html[data-pi-app="wiki"] .book__meta {
   background-color: var(--pi-glass) !important;
   background-image: none !important;
+  color: var(--pi-text) !important;
+  box-shadow: none !important;
+}
+
+html[data-pi-app="wiki"] .book {
   backdrop-filter: blur(20px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
   border: 1px solid var(--pi-hairline) !important;
   border-radius: 20px !important;
-  box-shadow: none !important;
-  color: var(--pi-text) !important;
+  overflow: hidden !important;
   transition: background-color 220ms ease !important;
 }
 
-html[data-pi-app="wiki"] .book:hover {
+html[data-pi-app="wiki"] .book__wrapper {
+  background-color: transparent !important;
+  padding: 18px !important;
+}
+
+html[data-pi-app="wiki"] .book:hover,
+html[data-pi-app="wiki"] .book__wrapper:hover {
   background-color: var(--pi-glass-hover) !important;
+}
+
+html[data-pi-app="wiki"] .book__languageTag {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: var(--pi-muted) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  border-radius: 999px !important;
+}
+
+html[data-pi-app="wiki"] .book__tags--wrapper {
+  background: transparent !important;
+}
+
+/* Kiwix /viewer taskbar */
+html[data-pi-app="wiki"] #kiwixtoolbarwrapper,
+html[data-pi-app="wiki"] #kiwixtoolbar {
+  background-color: var(--pi-glass) !important;
+  background-image: none !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-bottom: 1px solid var(--pi-hairline) !important;
+  box-shadow: none !important;
+  color: var(--pi-text) !important;
+}
+
+html[data-pi-app="wiki"] #kiwixtoolbar button,
+html[data-pi-app="wiki"] #kiwixtoolbar a {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+  color: var(--pi-text) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  border-radius: 999px !important;
+}
+
+html[data-pi-app="wiki"] #kiwixsearchbox {
+  background-color: rgba(18, 18, 21, 0.9) !important;
+  color: var(--pi-text) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  border-radius: 999px !important;
 }
 
 html[data-pi-app="wiki"] .book__title {

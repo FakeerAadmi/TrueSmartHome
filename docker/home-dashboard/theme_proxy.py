@@ -4,6 +4,8 @@
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import http.client
 import os
+import re
+import time
 
 PROXY_PORT = int(os.environ.get("THEME_PROXY_PORT", "3001"))
 
@@ -79,16 +81,33 @@ class ThemeProxyHandler(BaseHTTPRequestHandler):
         headers["Accept-Encoding"] = "identity"
 
         try:
-            conn = http.client.HTTPConnection(target[0], target[1], timeout=30)
-            conn.request(self.command, self.path, body=body, headers=headers)
-            resp = conn.getresponse()
-            raw = resp.read()
+            raw = None
+            resp = None
+            for attempt in range(2):
+                try:
+                    conn = http.client.HTTPConnection(target[0], target[1], timeout=120)
+                    conn.request(self.command, self.path, body=body, headers=headers)
+                    resp = conn.getresponse()
+                    raw = resp.read()
+                    break
+                except (ConnectionRefusedError, OSError) as exc:
+                    if attempt == 0:
+                        time.sleep(1.0)
+                        continue
+                    raise exc
         except Exception as e:
             self.send_error(502, str(e))
             return
 
         ctype = (resp.getheader("Content-Type") or "").lower()
         if "text/html" in ctype and self.command == "GET":
+            # Remove <meta http-equiv="Content-Security-Policy"> (e.g. Kiwix /viewer) so shared theme/nav load
+            raw = re.sub(
+                rb'<meta[^>]+http-equiv=["\']?Content-Security-Policy["\']?[^>]*>',
+                b"",
+                raw,
+                flags=re.IGNORECASE | re.DOTALL,
+            )
             base_asset = "http://100.83.26.115:3000" if (host == "100.83.26.115" or host == "pi" or host.endswith(".ts.net")) else "http://home.pi.local"
             snippet = (
                 f'<link rel="stylesheet" href="{base_asset}/shared-theme.css">'

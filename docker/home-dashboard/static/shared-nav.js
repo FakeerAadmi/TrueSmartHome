@@ -98,6 +98,15 @@
     if (document.body && !document.getElementById("pi-shared-nav-host")) {
       document.body.appendChild(host);
     }
+    if (appId === "wiki") {
+      // Strip emoji characters from Kiwix /viewer toolbar buttons
+      const libBtn = document.querySelector("#kiwix_serve_taskbar_library_button button");
+      if (libBtn) libBtn.textContent = "Library";
+      const randBtn = document.querySelector("#kiwix_serve_taskbar_random_button button");
+      if (randBtn) randBtn.textContent = "Random";
+      const searchLbl = document.querySelector("label[for='kiwixsearchbox']");
+      if (searchLbl) searchLbl.textContent = "Search";
+    }
   };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mount);
