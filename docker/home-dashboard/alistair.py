@@ -137,34 +137,33 @@ TIME_LINES = {
 }
 
 PI_HOT_LINES = [
-    "It's {temp}°C in the server corner. I'm fanning the Raspberry Pi as fast as I decently can.",
-    "The Pi is running at a rather toasty {temp}°C. Do try not to ask it to move mountains right now.",
-    "Good {tod}, Shreyas. Fair warning: the Pi is sweating slightly at {temp}°C. Be gentle.",
-    "Wretched heat—the Pi's at {temp}°C. Someone ought to fetch it a tiny cold flannel.",
-    "Everything's working, though the Pi is breathing rather heavily at {temp}°C.",
+    "It's dreadfully warm in the server corner today. I'm fanning the Pi as fast as I decently can.",
+    "The poor Pi is practically roasting back there. Do try not to ask it to move mountains just yet.",
+    "Good {tod}, {person}. Fair warning: the Pi is sweating rather profusely. Be gentle with it.",
+    "Wretched heat in the cupboard again. Someone ought to fetch the Pi a tiny cold flannel.",
+    "Everything's upright, though the Pi is breathing rather heavily at the moment.",
 ]
 
 PI_BUSY_LINES = [
-    "The Pi is rather occupied at the moment (load {load}), so do forgive it if it grunts slightly.",
-    "Heavy traffic in the back room—Pi load is {load}. It's doing its level best, bless it.",
-    "Shreyas, the Pi is juggling quite a lot right now. Might be wise not to pile on.",
+    "Things are rather hectic in the back room just now, so do forgive it if it grunts slightly.",
+    "Heavy traffic behind the scenes at the moment. It's doing its level best, bless it.",
+    "{person}, the Pi is juggling quite a lot right now. Might be wise not to pile on.",
 ]
 
 PI_COOL_LINES = [
-    "The Raspberry Pi is positively chilled at {temp}°C—rarely seen it this relaxed.",
-    "Cool, quiet, and unbothered at {temp}°C. Just how a proper machine ought to run.",
+    "The Pi is positively chilled today—rarely seen it this relaxed.",
+    "Cool, quiet, and utterly unbothered in the back room. Just how a proper machine ought to run.",
 ]
 
 ZIM_DOWNLOADING_LINES = [
-    "Still quietly downloading offline archives in the background. Slow and steady, like British rail—except it'll actually arrive.",
-    "Currently fetching more offline knowledge packs. Soon we'll have enough encyclopedias to survive a mild apocalypse.",
-    "Another offline library pack is trickling down the wire. Your Pi is diligently hoarding civilisation.",
-    "Kiwix already holds {zim_count} offline packs, and another is on its way. Rather thorough, aren't we?",
+    "Still quietly hoarding offline books and encyclopedias in the background. Slow and steady, like British rail—except this one actually arrives.",
+    "Another offline library pack is trickling down the wire. Your house is diligently backing up human civilisation.",
+    "I'm still fetching a few more offline archives for the shelves. Won't be long now.",
 ]
 
 ZIM_READY_LINES = [
-    "All {zim_count} offline knowledge packs are sitting pretty—{zim_gb} GB of human civilisation, ready without Wi-Fi.",
-    "{zim_count} offline encyclopedias and manuals tucked away safely. Let the fibre go down; we shan't blink.",
+    "The whole offline library is sitting pretty on the shelves—ready whenever the outside internet decides to give up the ghost.",
+    "All your encyclopedias and manuals are tucked away safely. Let the fibre snap; we shan't blink.",
 ]
 
 SERVICE_DOWN_LINES = [
@@ -174,20 +173,20 @@ SERVICE_DOWN_LINES = [
 ]
 
 HA_SOLAR_PEAK_LINES = [
-    "Glorious sunshine—your roof is pulling {pv} W right now. Practically printing electricity.",
-    "{pv} W coming off the solar panels. Even I'm impressed, and I'm notoriously hard to please.",
-    "The sun is doing splendid work today: {pv} W live, and {today_kwh} kWh already banked.",
+    "Glorious sunshine out—your roof is practically printing electricity.",
+    "The sun is doing splendid work today; the solar panels are positively showing off.",
+    "A bright afternoon overhead, and the inverter is happily banking away.",
 ]
 
 HA_AC_FREEZING_LINES = [
-    "Bedroom AC set to {ac_target}°C? Are we cooling a bedroom or preserving Victorian taxidermy?",
-    "{ac_target}°C in the bedroom, Shreyas. Polar bears are filing a formal complaint.",
-    "Do you genuinely require {ac_target}°C, or did someone sit on the remote?",
+    "Bedroom AC down at {ac_target} degrees? Are we cooling a room or preserving Victorian taxidermy?",
+    "{ac_target} degrees in the bedroom, {person}. Polar bears are drafting a formal complaint.",
+    "Do you genuinely require {ac_target} degrees, or did someone sit on the remote?",
 ]
 
 HA_AC_ON_LINES = [
-    "Bedroom AC is humming nicely at {ac_target}°C (currently {ac_cur}°C in the room).",
-    "Keeping the bedroom a civilised {ac_target}°C while it's {ac_cur}°C inside.",
+    "Bedroom AC is humming along nicely at {ac_target} degrees.",
+    "Keeping the bedroom a civilised {ac_target} degrees at the moment.",
 ]
 
 HA_VACUUM_CLEANING_LINES = [
@@ -197,51 +196,51 @@ HA_VACUUM_CLEANING_LINES = [
 ]
 
 HA_LENOVO_OFF_LINES = [
-    "Your Lenovo is fast asleep. Shall I rouse the beast, or let it rest?",
-    "The Lenovo's off duty at the moment. One click below wakes it right up.",
+    "The big laptop is fast asleep. Shall I rouse the beast, or let it rest?",
+    "Your laptop's off duty at the moment. One tap below wakes it right up.",
 ]
 
-# Dynamic memory-driven lines based on actual usage!
+# Dynamic memory-driven lines based on actual usage — conversational, never robotic!
 MEMORY_LINES = {
     "wiki": [
-        "Back to Wikipedia again, Shreyas? At this rate I shall have to start charging you tuition.",
-        "You've opened Wikipedia {count} times now. An admirable thirst for knowledge—or profound procrastination.",
-        "Off down another encyclopedic rabbit hole? Do remember to surface for dinner.",
+        "Back down another Wikipedia rabbit hole, {person}? At this rate I really ought to start charging you tuition.",
+        "Off to Wikipedia again? An admirable thirst for knowledge—or profound procrastination. Do remember to surface for dinner.",
+        "Always consulting the encyclopedia, aren't we? I shan't pretend I'm not slightly impressed.",
     ],
     "read": [
-        "Heading back to Reading ({count} visits so far). Easily the most civilised habit in this house.",
-        "Always glad to see you opening Reading, Shreyas. Far better for the soul than endless scrolling.",
+        "Back to your books again, {person}? Easily the most civilised habit in this house.",
+        "Always glad to see you opening Reading. Far better for the soul than endless scrolling.",
     ],
     "pdf": [
-        "Another PDF, is it? ({count} visits.) One wonders if you're running a small municipal bureaucracy from your desk.",
-        "Back to PDF Tools. Merging, splitting, compressing—truly the glamour of modern adulthood.",
+        "More PDFs, {person}? One wonders if you're quietly running a small municipal council from your bedroom.",
+        "Back to the PDF desk again. Merging, splitting, compressing—truly the glamour of modern adulthood.",
     ],
     "photos": [
-        "Visited Photos {count} times recently. Feeling nostalgic, or merely admiring the GTX 1650 doing the sorting?",
-        "Off to the photo gallery again. I've kept the albums spotless.",
+        "Wandering through the photo albums again, {person}? Feeling nostalgic, or merely checking you still look the same?",
+        "Off to the photo gallery. I've kept the albums spotless.",
     ],
     "music": [
-        "Music's been your go-to lately ({count} visits). Good taste, I trust—nothing with autotuned airhorns.",
-        "Back to Music. Do put on something with a decent bassline; the house appreciates it.",
+        "Music's been your favourite haunt lately, {person}. Good taste, I trust—nothing with autotuned airhorns.",
+        "Back for some music. Do put on something with a decent bassline; the house appreciates it.",
     ],
     "tools": [
-        "You've dipped into Utilities {count} times now. Whatever you're converting or decoding, I hope it's deeply clever.",
+        "You've been poking around Utilities quite a bit lately, {person}. Whatever you're converting in there, I sincerely hope it's legal.",
     ],
     "draw": [
-        "Back to the Whiteboard ({count} times). Plotting world domination, or just sketching a floorplan?",
+        "Back to the whiteboard again. Plotting world domination, or merely sketching a floorplan?",
     ],
     "chef": [
-        "CyberChef again ({count} visits). Very Alan Turing of you, Shreyas.",
+        "Back in CyberChef, {person}? Very Alan Turing of you.",
     ],
     "ha": [
         "Opening Home Assistant directly? Feeling rather micro-managey today, aren't we?",
     ],
     "search": [
-        "You've run {search_count} Wikipedia searches from here. Curiosity clearly refuses to let you sit still.",
+        "You do love searching Wikipedia from here, {person}. Curiosity clearly refuses to let you sit still.",
     ],
     "returning": [
-        "Visit number {visits} to the home page. I'm beginning to think you just enjoy my company.",
-        "Welcome back—for the {visits}th time. I haven't moved a single pixel since you left.",
+        "Back again so soon, {person}? I'm beginning to think you just enjoy my company.",
+        "I haven't moved a single pixel since you last popped in, {person}.",
     ],
 }
 
@@ -444,20 +443,17 @@ def pick_remark(data_dir, overview=None, ha_entities=None, user_agent="", device
     load1 = sys.get("load1")
     if temp is not None:
         if temp >= 76:
-            candidates.extend(l.format(temp=temp, tod=tod) for l in PI_HOT_LINES)
+            candidates.extend(l.format(tod=tod, person=person) for l in PI_HOT_LINES)
         elif temp <= 55:
-            candidates.extend(l.format(temp=temp, tod=tod) for l in PI_COOL_LINES)
+            candidates.extend(l.format(tod=tod, person=person) for l in PI_COOL_LINES)
     if load1 is not None and load1 >= 8:
-        candidates.extend(l.format(load=load1) for l in PI_BUSY_LINES)
+        candidates.extend(l.format(person=person) for l in PI_BUSY_LINES)
 
     zims = (overview or {}).get("zims") or {}
     if zims.get("downloading"):
-        candidates.extend(l.format(zim_count=zims.get("count", 0)) for l in ZIM_DOWNLOADING_LINES)
+        candidates.extend(ZIM_DOWNLOADING_LINES)
     elif zims.get("count", 0) > 0:
-        candidates.extend(
-            l.format(zim_count=zims.get("count", 0), zim_gb=zims.get("total_gb", 0))
-            for l in ZIM_READY_LINES
-        )
+        candidates.extend(ZIM_READY_LINES)
 
     services = (overview or {}).get("services") or {}
     defs = {d["id"]: d["name"] for d in (overview or {}).get("service_defs") or []}
@@ -468,25 +464,21 @@ def pick_remark(data_dir, overview=None, ha_entities=None, user_agent="", device
     # 3. Home Assistant context (if connected)
     if ha_entities:
         pv = ha_entities.get("sensor.inverter_pv_power", {}).get("state")
-        today_kwh = ha_entities.get("sensor.inverter_today_production", {}).get("state", "0")
         try:
             if pv is not None and float(pv) >= 800:
-                candidates.extend(l.format(pv=int(float(pv)), today_kwh=today_kwh) for l in HA_SOLAR_PEAK_LINES)
+                candidates.extend(HA_SOLAR_PEAK_LINES)
         except Exception:
             pass
 
         ac = ha_entities.get("climate.bedroom_air_conditioner")
         if ac and ac.get("state") not in (None, "off", "unavailable"):
             ac_target = (ac.get("attributes") or {}).get("temperature", 24)
-            ac_cur = (
-                ha_entities.get("sensor.bedroom_air_conditioner_temperature", {}).get("state")
-                or (ac.get("attributes") or {}).get("current_temperature", "—")
-            )
             try:
-                if float(ac_target) <= 19:
-                    candidates.extend(l.format(ac_target=ac_target) for l in HA_AC_FREEZING_LINES)
+                t_int = int(float(ac_target))
+                if t_int <= 19:
+                    candidates.extend(l.format(ac_target=t_int, person=person) for l in HA_AC_FREEZING_LINES)
                 else:
-                    candidates.extend(l.format(ac_target=ac_target, ac_cur=ac_cur) for l in HA_AC_ON_LINES)
+                    candidates.extend(l.format(ac_target=t_int, person=person) for l in HA_AC_ON_LINES)
             except Exception:
                 pass
 
@@ -508,14 +500,14 @@ def pick_remark(data_dir, overview=None, ha_entities=None, user_agent="", device
         if top_count >= 2 and top_app in MEMORY_LINES:
             # Weight learned observations slightly higher so Alistair feels perceptive
             for l in MEMORY_LINES[top_app]:
-                formatted = l.format(count=top_count)
+                formatted = l.format(person=person)
                 candidates.extend([formatted, formatted])
     if mem.get("searches", 0) >= 3:
         for l in MEMORY_LINES["search"]:
-            candidates.append(l.format(search_count=mem["searches"]))
+            candidates.append(l.format(person=person))
     if mem.get("total_visits", 0) >= 5:
         for l in MEMORY_LINES["returning"]:
-            candidates.append(l.format(visits=mem["total_visits"]))
+            candidates.append(l.format(person=person))
 
     # Filter out recently shown lines to avoid repetition
     with _lock:
