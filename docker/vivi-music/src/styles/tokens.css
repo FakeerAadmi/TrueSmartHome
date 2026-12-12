@@ -1,0 +1,104 @@
+/* Material 3 Expressive (M3E) Dynamic OKLCH Token System */
+:root {
+  /* Dynamic seed values updated by active track artwork */
+  --seed-hue: 268;
+  --seed-chroma: 0.19;
+  --accent-hue-2: 332;
+  --accent-hue-3: 195;
+
+  /* Expressive Google Typography */
+  --font-display: 'Google Sans Flex', 'Google Sans', 'Roboto Flex', system-ui, -apple-system, sans-serif;
+  --font-body: 'Roboto Flex', 'Google Sans Flex', system-ui, -apple-system, sans-serif;
+
+  /* M3E Expanded Shape Tokens */
+  --m3-shape-sm: 12px;
+  --m3-shape-md: 16px;
+  --m3-shape-lg: 20px;
+  --m3-shape-xl: 32px;
+  --m3-shape-xxl: 48px;
+  --m3-shape-full: 9999px;
+
+  /* M3E Spring Motion Physics */
+  --m3-spring-spatial: cubic-bezier(0.38, 1.24, 0.22, 1);
+  --m3-spring-fast: cubic-bezier(0.34, 1.32, 0.56, 1);
+  --m3-spring-effects: cubic-bezier(0.2, 0, 0, 1);
+  --m3-duration-spatial: 480ms;
+  --m3-duration-fast: 260ms;
+  --m3-duration-color: 650ms;
+
+  /* Dark Mode Default (YouTube Music + VIVI Expressive) */
+  color-scheme: dark;
+  --md-surface: oklch(0.14 0.018 var(--seed-hue));
+  --md-surface-dim: oklch(0.11 0.015 var(--seed-hue));
+  --md-surface-container-low: oklch(0.18 0.022 var(--seed-hue));
+  --md-surface-container: oklch(0.21 0.026 var(--seed-hue));
+  --md-surface-container-high: oklch(0.25 0.032 var(--seed-hue));
+  --md-surface-container-highest: oklch(0.30 0.038 var(--seed-hue));
+
+  --md-on-surface: oklch(0.95 0.012 var(--seed-hue));
+  --md-on-surface-variant: oklch(0.76 0.024 var(--seed-hue));
+  --md-outline: oklch(0.55 0.028 var(--seed-hue));
+  --md-outline-variant: oklch(0.32 0.026 var(--seed-hue));
+
+  --md-primary: oklch(0.78 var(--seed-chroma) var(--seed-hue));
+  --md-on-primary: oklch(0.22 0.06 var(--seed-hue));
+  --md-primary-container: oklch(0.34 0.12 var(--seed-hue));
+  --md-on-primary-container: oklch(0.93 0.06 var(--seed-hue));
+
+  --md-secondary: oklch(0.78 0.11 calc(var(--seed-hue) + 32));
+  --md-secondary-container: oklch(0.32 0.07 calc(var(--seed-hue) + 32));
+  --md-on-secondary-container: oklch(0.92 0.05 calc(var(--seed-hue) + 32));
+
+  --md-tertiary: oklch(0.80 0.14 var(--accent-hue-2));
+  --md-tertiary-container: oklch(0.34 0.11 var(--accent-hue-2));
+  --md-on-tertiary-container: oklch(0.94 0.06 var(--accent-hue-2));
+
+  --md-error: oklch(0.74 0.17 25);
+  --md-scrim: oklch(0.06 0.01 var(--seed-hue) / 0.72);
+  --md-glass: oklch(0.22 0.03 var(--seed-hue) / 0.78);
+  --md-glass-strong: oklch(0.19 0.03 var(--seed-hue) / 0.90);
+}
+
+html.amoled {
+  color-scheme: dark;
+  --md-surface: #000000;
+  --md-surface-dim: #000000;
+  --md-surface-container-low: #0a0a0c;
+  --md-surface-container: #121216;
+  --md-surface-container-high: #1a1a20;
+  --md-surface-container-highest: #23232b;
+  --md-glass: rgb(10 10 14 / 0.85);
+  --md-glass-strong: rgb(8 8 12 / 0.94);
+}
+
+html.light {
+  color-scheme: light;
+  --md-surface: oklch(0.97 0.012 var(--seed-hue));
+  --md-surface-dim: oklch(0.93 0.016 var(--seed-hue));
+  --md-surface-container-low: oklch(0.95 0.015 var(--seed-hue));
+  --md-surface-container: oklch(0.92 0.020 var(--seed-hue));
+  --md-surface-container-high: oklch(0.89 0.024 var(--seed-hue));
+  --md-surface-container-highest: oklch(0.85 0.028 var(--seed-hue));
+
+  --md-on-surface: oklch(0.16 0.024 var(--seed-hue));
+  --md-on-surface-variant: oklch(0.40 0.028 var(--seed-hue));
+  --md-outline: oklch(0.55 0.025 var(--seed-hue));
+  --md-outline-variant: oklch(0.80 0.020 var(--seed-hue));
+
+  --md-primary: oklch(0.50 var(--seed-chroma) var(--seed-hue));
+  --md-on-primary: oklch(0.98 0.01 var(--seed-hue));
+  --md-primary-container: oklch(0.89 0.08 var(--seed-hue));
+  --md-on-primary-container: oklch(0.22 0.08 var(--seed-hue));
+
+  --md-secondary: oklch(0.52 0.09 calc(var(--seed-hue) + 32));
+  --md-secondary-container: oklch(0.89 0.06 calc(var(--seed-hue) + 32));
+  --md-on-secondary-container: oklch(0.22 0.06 calc(var(--seed-hue) + 32));
+
+  --md-tertiary: oklch(0.54 0.14 var(--accent-hue-2));
+  --md-tertiary-container: oklch(0.90 0.07 var(--accent-hue-2));
+  --md-on-tertiary-container: oklch(0.24 0.08 var(--accent-hue-2));
+
+  --md-scrim: oklch(0.12 0.02 var(--seed-hue) / 0.45);
+  --md-glass: oklch(0.95 0.018 var(--seed-hue) / 0.80);
+  --md-glass-strong: oklch(0.97 0.016 var(--seed-hue) / 0.92);
+}

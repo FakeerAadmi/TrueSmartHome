@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "VIVI YTM Connect",
+  "version": "1.0.0",
+  "description": "One-click cookie-less Google Sign-In for VIVI Material 3 Expressive YouTube Music.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "vivi-ytm-connect@vivi.music",
+      "strict_min_version": "109.0"
+    }
+  },
+  "permissions": ["cookies", "tabs"],
+  "host_permissions": [
+    "https://music.youtube.com/*",
+    "https://*.youtube.com/*",
+    "https://vivi-ytm-expressive.vercel.app/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js",
+    "scripts": ["service-worker.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://vivi-ytm-expressive.vercel.app/*",
+        "http://localhost/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/ytm/:route", "destination": "/api/ytm/[route]?route=:route" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

@@ -17,3 +17,6 @@ ha_config.json
 alistair_memory.json
 __pycache__/
 *.pyc
+docker/vivi-music/node_modules
+docker/vivi-music/dist/
+docker/vivi-music/dist-server/

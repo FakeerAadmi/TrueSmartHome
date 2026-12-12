@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/audio/ytplayer.ts","./src/components/albumart.tsx","./src/components/loginview.tsx","./src/components/materialicon.tsx","./src/components/nowplayingsheet.tsx","./src/components/settingsview.tsx","./src/components/wavyscrubber.tsx","./src/data/catalog.ts","./src/utils/colorextract.ts"],"version":"5.7.3"}

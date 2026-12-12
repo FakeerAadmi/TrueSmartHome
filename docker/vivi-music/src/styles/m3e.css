@@ -1,0 +1,246 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--md-surface);
+  color: var(--md-on-surface);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color var(--m3-duration-color) var(--m3-spring-effects),
+    color var(--m3-duration-color) var(--m3-spring-effects);
+  overflow-x: hidden;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 3px;
+}
+
+/* M3E Decorative Shape Masks (defined via SVG clipPath in App) */
+.m3-shape-clover {
+  clip-path: url(#m3-clip-clover);
+}
+
+.m3-shape-scallop {
+  clip-path: url(#m3-clip-scallop);
+}
+
+.m3-shape-squircle {
+  clip-path: url(#m3-clip-squircle);
+}
+
+.m3-shape-arch {
+  border-radius: var(--m3-shape-xxl) var(--m3-shape-xxl) var(--m3-shape-md) var(--m3-shape-md);
+}
+
+/* Expressive Shape-Morphing Play Button */
+.m3-morph-play {
+  display: inline-grid;
+  place-items: center;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  border-radius: 22px;
+  transition:
+    border-radius var(--m3-duration-spatial) var(--m3-spring-spatial),
+    transform var(--m3-duration-fast) var(--m3-spring-fast),
+    background-color var(--m3-duration-color) var(--m3-spring-effects);
+}
+
+.m3-morph-play[data-playing='true'] {
+  border-radius: 50%;
+}
+
+.m3-morph-play:hover {
+  transform: scale(1.06);
+}
+
+.m3-morph-play:active {
+  transform: scale(0.95);
+}
+
+/* Dynamic Contrast Badge using contrast-color() with RCS/static fallback */
+.m3-dynamic-badge {
+  background-color: var(--badge-bg, var(--md-primary));
+  color: #111;
+}
+
+@supports (color: color(from red xyz x y z)) and (opacity: sign(1)) {
+  .m3-dynamic-badge {
+    --wcag-y-threshold: 0.17913;
+    --y: max(0, sign(var(--wcag-y-threshold) - y));
+    color: color(
+      from var(--badge-bg, var(--md-primary)) xyz
+        calc(var(--y) * 0.9505)
+        var(--y)
+        calc(var(--y) * 1.089)
+    );
+  }
+}
+
+@supports (color: contrast-color(red)) {
+  .m3-dynamic-badge {
+    color: contrast-color(var(--badge-bg, var(--md-primary)));
+  }
+}
+
+/* Accessible Native Range Slider (Modern Web Guidance) */
+.m3-slider {
+  --slider-track-size: 0.375rem;
+  --slider-thumb-size: 1rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 999px;
+  --slider-track-color: var(--md-surface-container-highest);
+  --slider-fill-color: var(--md-primary);
+  --slider-thumb-color: var(--md-primary);
+  --slider-direction: to right;
+
+  --attr-min: 0;
+  --attr-max: 100;
+  --control-value: 0;
+  --slider-progress: calc(
+    (var(--control-value) - var(--attr-min)) /
+    max(1, (var(--attr-max) - var(--attr-min))) * 100%
+  );
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.m3-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+.m3-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border: 0;
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  transition: transform var(--m3-duration-fast) var(--m3-spring-fast);
+}
+
+.m3-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.22);
+}
+
+.m3-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+.m3-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+.m3-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 0;
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+}
+
+/* Native Dialog Light-Dismiss & Top-Layer Animation */
+dialog.m3-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--m3-shape-xl);
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  max-width: min(92vw, 480px);
+  width: 100%;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
+  opacity: 0;
+  transform: scale(0.94) translateY(10px);
+  transition:
+    opacity var(--m3-duration-fast) var(--m3-spring-effects),
+    transform var(--m3-duration-spatial) var(--m3-spring-spatial),
+    display var(--m3-duration-fast) allow-discrete,
+    overlay var(--m3-duration-fast) allow-discrete;
+}
+
+dialog.m3-dialog[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@starting-style {
+  dialog.m3-dialog[open] {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+}
+
+dialog.m3-dialog::backdrop {
+  background: var(--md-scrim);
+  backdrop-filter: blur(8px);
+}
+
+/* View Transitions API for Shared-Element Morphing */
+::view-transition-group(active-art),
+::view-transition-group(active-title) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.32, 1.15, 0.25, 1);
+}
+
+::view-transition-old(active-art),
+::view-transition-new(active-art) {
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--m3-shape-xl);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

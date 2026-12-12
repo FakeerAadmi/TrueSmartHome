@@ -1,0 +1,20 @@
+services:
+  vivi-music:
+    image: node:22-alpine
+    container_name: vivi-music
+    restart: unless-stopped
+    working_dir: /app
+    command: node server.mjs
+    ports:
+      - "4536:4536"
+    environment:
+      - PORT=4536
+      - NAVIDROME_URL=http://192.168.10.100:4533
+    volumes:
+      - /mnt/faststorage/appdata/vivi-music:/app
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
