@@ -37,7 +37,7 @@
   --pi-hairline: rgba(255, 255, 255, 0.085);
   --pi-text: #f5f5f7;
   --pi-muted: #98989f;
-  --pi-radius: 16px;
+  --pi-radius: 18px;
   color-scheme: dark;
 }
 
@@ -53,218 +53,13 @@ body {
   padding-bottom: 68px !important;
 }
 
-/* Expressive editorial headings */
 h1, h2, .mw-page-title-main, .firstHeading {
   font-family: "Instrument Serif", "New York", Georgia, serif !important;
   font-weight: 400 !important;
   letter-spacing: -0.01em;
 }
 
-/* Minimalist frosted surfaces & hairline borders */
-header, nav, .navbar, .topbar, .card, .panel, .modal-content, .dropdown-menu,
-.kiwix-header, #kiwixtoolbarwrapper, .v-card, .n-card, .bg-white, .bg-light,
-.Island, .App-menu__left, .App-toolbar-container {
-  background-color: var(--pi-glass) !important;
-  background-image: none !important;
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border-color: var(--pi-hairline) !important;
-  box-shadow: none !important;
-  color: var(--pi-text) !important;
-}
-
-.card, .panel, .v-card, .n-card, .modal-content {
-  border-radius: var(--pi-radius) !important;
-  border: 1px solid var(--pi-hairline) !important;
-}
-
-input, select, textarea {
-  background-color: rgba(18, 18, 21, 0.9) !important;
-  color: var(--pi-text) !important;
-  border: 1px solid var(--pi-hairline) !important;
-  border-radius: 12px !important;
-}
-
-button, .btn {
-  border-radius: 999px !important;
-  font-family: "Plus Jakarta Sans", -apple-system, sans-serif !important;
-}
-
-/* ---------------- Kiwix (wiki.home.pi.local) ---------------- */
-html[data-pi-app="wiki"] body,
-html[data-pi-app="wiki"] .kiwixHomeBody,
-html[data-pi-app="wiki"] .book__list {
-  background-color: var(--pi-bg) !important;
-  color: var(--pi-text) !important;
-}
-
-html[data-pi-app="wiki"] .kiwixNav {
-  background-color: var(--pi-glass) !important;
-  backdrop-filter: blur(22px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-  border-bottom: 1px solid var(--pi-hairline) !important;
-  box-shadow: none !important;
-  padding: 14px 20px !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px !important;
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 100 !important;
-}
-
-html[data-pi-app="wiki"] #feedLink,
-html[data-pi-app="wiki"] #uiLanguageSelectorButton,
-html[data-pi-app="wiki"] #kiwixfooter,
-html[data-pi-app="wiki"] #fadeOut {
-  display: none !important;
-}
-
-html[data-pi-app="wiki"] .kiwixNav__filters {
-  display: flex !important;
-  gap: 8px !important;
-}
-
-html[data-pi-app="wiki"] .kiwixNav__kiwixFilter {
-  background-color: rgba(18, 18, 21, 0.9) !important;
-  color: var(--pi-text) !important;
-  border: 1px solid var(--pi-hairline) !important;
-  border-radius: 999px !important;
-  padding: 7px 14px !important;
-  font-size: 13px !important;
-}
-
-html[data-pi-app="wiki"] #kiwixSearchForm {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  flex: 1 1 260px !important;
-  max-width: 420px !important;
-}
-
-html[data-pi-app="wiki"] #searchFilter {
-  flex: 1 !important;
-  background-color: rgba(18, 18, 21, 0.9) !important;
-  color: var(--pi-text) !important;
-  border: 1px solid var(--pi-hairline) !important;
-  border-radius: 999px !important;
-  padding: 9px 16px !important;
-  font-size: 14px !important;
-  box-shadow: none !important;
-}
-
-html[data-pi-app="wiki"] #searchButton {
-  background-color: #f5f5f7 !important;
-  color: #0e0e10 !important;
-  border: 0 !important;
-  border-radius: 999px !important;
-  padding: 9px 16px !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  cursor: pointer !important;
-}
-
-html[data-pi-app="wiki"] .kiwixHomeBody {
-  max-width: 1020px !important;
-  margin: 24px auto 0 !important;
-  padding: 0 16px !important;
-}
-
-html[data-pi-app="wiki"] .book,
-html[data-pi-app="wiki"] .book__wrapper,
-html[data-pi-app="wiki"] .book__link,
-html[data-pi-app="wiki"] .book__link__wrapper,
-html[data-pi-app="wiki"] .book__background,
-html[data-pi-app="wiki"] .book__header,
-html[data-pi-app="wiki"] .book__meta {
-  background-color: var(--pi-glass) !important;
-  background-image: none !important;
-  color: var(--pi-text) !important;
-  box-shadow: none !important;
-}
-
-html[data-pi-app="wiki"] .book {
-  backdrop-filter: blur(20px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
-  border: 1px solid var(--pi-hairline) !important;
-  border-radius: 20px !important;
-  overflow: hidden !important;
-  transition: background-color 220ms ease !important;
-}
-
-html[data-pi-app="wiki"] .book__wrapper {
-  background-color: transparent !important;
-  padding: 18px !important;
-}
-
-html[data-pi-app="wiki"] .book:hover,
-html[data-pi-app="wiki"] .book__wrapper:hover {
-  background-color: var(--pi-glass-hover) !important;
-}
-
-html[data-pi-app="wiki"] .book__languageTag {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  color: var(--pi-muted) !important;
-  border: 1px solid var(--pi-hairline) !important;
-  border-radius: 999px !important;
-}
-
-html[data-pi-app="wiki"] .book__tags--wrapper {
-  background: transparent !important;
-}
-
-/* Kiwix /viewer taskbar */
-html[data-pi-app="wiki"] #kiwixtoolbarwrapper,
-html[data-pi-app="wiki"] #kiwixtoolbar {
-  background-color: var(--pi-glass) !important;
-  background-image: none !important;
-  backdrop-filter: blur(22px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-  border-bottom: 1px solid var(--pi-hairline) !important;
-  box-shadow: none !important;
-  color: var(--pi-text) !important;
-}
-
-html[data-pi-app="wiki"] #kiwixtoolbar button,
-html[data-pi-app="wiki"] #kiwixtoolbar a {
-  background-color: rgba(255, 255, 255, 0.07) !important;
-  color: var(--pi-text) !important;
-  border: 1px solid var(--pi-hairline) !important;
-  border-radius: 999px !important;
-}
-
-html[data-pi-app="wiki"] #kiwixsearchbox {
-  background-color: rgba(18, 18, 21, 0.9) !important;
-  color: var(--pi-text) !important;
-  border: 1px solid var(--pi-hairline) !important;
-  border-radius: 999px !important;
-}
-
-html[data-pi-app="wiki"] .book__title {
-  font-family: "Instrument Serif", "New York", Georgia, serif !important;
-  font-size: 1.32rem !important;
-  font-weight: 400 !important;
-  color: var(--pi-text) !important;
-}
-
-html[data-pi-app="wiki"] .book__description,
-html[data-pi-app="wiki"] .book__info,
-html[data-pi-app="wiki"] .kiwixHomeBody__results {
-  color: var(--pi-muted) !important;
-  font-size: 0.85rem !important;
-}
-
-html[data-pi-app="wiki"] .book__icon {
-  border-radius: 10px !important;
-}
-
-html[data-pi-app="wiki"] .book__tags,
-html[data-pi-app="wiki"] .tagFilterLabel {
-  display: none !important;
-}
-
+/* ---------------- Kiwix Reader (/content/* & /search) ---------------- */
 html[data-pi-app="wiki"] #content,
 html[data-pi-app="wiki"] .mw-body,
 html[data-pi-app="wiki"] main,
@@ -297,8 +92,142 @@ html[data-pi-app="wiki"] table.wikitable th {
 }
 
 /* ---------------- Kavita (read.home.pi.local) ---------------- */
+html[data-pi-app="read"],
+html[data-pi-app="read"] .default {
+  --bs-body-bg: #0e0e10 !important;
+  --elevation-layer0-dark-solid: #0e0e10 !important;
+  --elevation-layer1-dark-solid: #161619 !important;
+  --elevation-layer2-dark-solid: #1c1c20 !important;
+  --elevation-layer3-dark-solid: #222226 !important;
+  --primary-color: #f5f5f7 !important;
+  --primary-color-dark-shade: #d4d4d8 !important;
+  --primary-color-darker-shade: #a1a1aa !important;
+  --nav-bg-color: rgba(22, 22, 25, 0.78) !important;
+  --drawer-bg-color: #121215 !important;
+  --card-bg-color: rgba(22, 22, 25, 0.78) !important;
+  --card-border-color: rgba(255, 255, 255, 0.085) !important;
+}
+
+html[data-pi-app="read"] .navbar,
+html[data-pi-app="read"] .side-nav {
+  background-color: var(--pi-glass) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-color: var(--pi-hairline) !important;
+}
+
+html[data-pi-app="read"] .card,
+html[data-pi-app="read"] .card-item {
+  background-color: var(--pi-glass) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
 html[data-pi-app="read"] img {
   border-radius: 12px !important;
+}
+
+/* ---------------- BentoPDF (pdf.home.pi.local) ---------------- */
+html[data-pi-app="pdf"] body,
+html[data-pi-app="pdf"] main,
+html[data-pi-app="pdf"] #app {
+  background-color: var(--pi-bg) !important;
+  background-image: none !important;
+  color: var(--pi-text) !important;
+}
+
+html[data-pi-app="pdf"] header,
+html[data-pi-app="pdf"] nav {
+  background-color: var(--pi-glass) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-bottom: 1px solid var(--pi-hairline) !important;
+  box-shadow: none !important;
+}
+
+html[data-pi-app="pdf"] .tool-card,
+html[data-pi-app="pdf"] .card,
+html[data-pi-app="pdf"] [class*="bg-slate-8"],
+html[data-pi-app="pdf"] [class*="bg-gray-8"],
+html[data-pi-app="pdf"] [class*="bg-zinc-9"] {
+  background-color: var(--pi-glass) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+/* ---------------- IT-Tools (tools.home.pi.local) ---------------- */
+html[data-pi-app="tools"] {
+  --n-color: #161619 !important;
+  --n-body-color: #0e0e10 !important;
+  --n-border-color: rgba(255, 255, 255, 0.085) !important;
+  --n-primary-color: #f5f5f7 !important;
+}
+
+html[data-pi-app="tools"] .n-layout,
+html[data-pi-app="tools"] .n-layout-scroll-container {
+  background-color: var(--pi-bg) !important;
+}
+
+html[data-pi-app="tools"] .n-layout-sider,
+html[data-pi-app="tools"] .n-layout-header {
+  background-color: var(--pi-glass) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-color: var(--pi-hairline) !important;
+}
+
+html[data-pi-app="tools"] .n-card,
+html[data-pi-app="tools"] .tool-card {
+  background-color: var(--pi-glass) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+/* ---------------- CyberChef (chef.home.pi.local) ---------------- */
+html[data-pi-app="chef"] body,
+html[data-pi-app="chef"] #pane-container {
+  background-color: var(--pi-bg) !important;
+  color: var(--pi-text) !important;
+}
+
+html[data-pi-app="chef"] .card,
+html[data-pi-app="chef"] .pane,
+html[data-pi-app="chef"] .pane-header {
+  background-color: var(--pi-glass) !important;
+  border-color: var(--pi-hairline) !important;
+  color: var(--pi-text) !important;
+}
+
+html[data-pi-app="chef"] textarea,
+html[data-pi-app="chef"] input {
+  background-color: #121215 !important;
+  color: var(--pi-text) !important;
+  border-color: var(--pi-hairline) !important;
+}
+
+/* ---------------- Navidrome (music.home.pi.local) ---------------- */
+html[data-pi-app="music"] body,
+html[data-pi-app="music"] #root {
+  background-color: var(--pi-bg) !important;
+  color: var(--pi-text) !important;
+}
+
+html[data-pi-app="music"] .MuiPaper-root,
+html[data-pi-app="music"] .MuiAppBar-root,
+html[data-pi-app="music"] .MuiDrawer-paper {
+  background-color: var(--pi-glass) !important;
+  background-image: none !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-color: var(--pi-hairline) !important;
+  box-shadow: none !important;
+}
+
+html[data-pi-app="music"] img {
+  border-radius: 10px !important;
 }
 
 /* ---------------- Excalidraw (draw.home.pi.local) ---------------- */
@@ -306,10 +235,18 @@ html[data-pi-app="draw"] body {
   padding-bottom: 0 !important;
 }
 
+html[data-pi-app="draw"] .Island {
+  background-color: var(--pi-glass) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  box-shadow: none !important;
+}
+
 /* ---------------- Mobile Optimization (all sub-apps) ---------------- */
 @media (max-width: 720px) {
   body {
-    padding-bottom: 74px !important;
+    padding-bottom: 76px !important;
   }
 
   input, select, textarea {
@@ -334,9 +271,13 @@ html[data-pi-app="draw"] body {
     padding-inline: 14px !important;
     font-size: 0.98rem !important;
   }
+
+  html[data-pi-app="chef"] #pane-container {
+    flex-direction: column !important;
+    overflow-y: auto !important;
+  }
 }
 
-/* Subtle dark scrollbars */
 ::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: #0e0e10; }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
