@@ -125,7 +125,8 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
   val accent = if (isDark) Color(0xFFF5F5F7) else Color(0xFF1D1D1F)
   val accentInk = if (isDark) Color(0xFF0A0A0C) else Color(0xFFFFFFFF)
 
-  var alistairLine by remember { mutableStateOf("Right then, Shreyas.") }
+  var alistairReply by remember { mutableStateOf(AlistairReply("Right then, Shreyas.")) }
+  var alistairDisplay by remember { mutableStateOf("Right then, Shreyas.") }
   var services by remember { mutableStateOf<List<ServiceDef>>(emptyList()) }
   var haConfigured by remember { mutableStateOf(false) }
   var haSummary by remember { mutableStateOf<HaSummary?>(null) }
@@ -143,10 +144,42 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
     }
   }
 
+  LaunchedEffect(alistairReply) {
+    val reply = alistairReply
+    val slip = reply.slipup
+    if (slip != null && slip.prefix.isNotEmpty() && slip.slip.isNotEmpty()) {
+      val draft = slip.prefix + slip.slip
+      for (i in 1..draft.length) {
+        alistairDisplay = draft.substring(0, i)
+        val ch = draft[i - 1]
+        delay(when (ch) { ',', '—' -> 95L; '.', '?' -> 150L; else -> 19L })
+      }
+      delay(420L)
+      for (i in (draft.length - 1) downTo slip.prefix.length) {
+        alistairDisplay = draft.substring(0, i)
+        delay(16L)
+      }
+      delay(160L)
+      val finalLine = slip.prefix + slip.correction
+      for (i in (slip.prefix.length + 1)..finalLine.length) {
+        alistairDisplay = finalLine.substring(0, i)
+        val ch = finalLine[i - 1]
+        delay(when (ch) { ',', '—' -> 95L; '.', '?' -> 150L; else -> 20L })
+      }
+    } else {
+      val line = reply.line
+      for (i in 1..line.length) {
+        alistairDisplay = line.substring(0, i)
+        val ch = line[i - 1]
+        delay(when (ch) { ',', '—' -> 95L; '.', '?' -> 150L; else -> 19L })
+      }
+    }
+  }
+
   fun refreshData(includeAlistair: Boolean = false) {
     scope.launch(Dispatchers.IO) {
       if (includeAlistair) {
-        runCatching { HomeApiClient.fetchAlistair() }.onSuccess { alistairLine = it }
+        runCatching { HomeApiClient.fetchAlistairReply() }.onSuccess { alistairReply = it }
       }
       runCatching { HomeApiClient.fetchOverview() }.onSuccess { (haCfg, defs) ->
         haConfigured = haCfg
@@ -237,7 +270,7 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
 
           Spacer(modifier = Modifier.height(22.dp))
 
-          // Generous Hero Space for Alistair's Remark
+          // Generous Hero Space for Alistair's Remark (live typing & slip-up backspace)
           Box(
             modifier = Modifier
               .fillMaxWidth()
@@ -245,20 +278,14 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
               .clickable { refreshData(includeAlistair = true) },
             contentAlignment = Alignment.CenterStart,
           ) {
-            AnimatedContent(
-              targetState = alistairLine,
-              transitionSpec = { fadeIn() togetherWith fadeOut() },
-              label = "alistair_quip",
-            ) { line ->
-              Text(
-                text = line,
-                color = textPrimary,
-                fontFamily = InstrumentSerif,
-                fontSize = 31.sp,
-                lineHeight = 37.sp,
-                letterSpacing = (-0.3).sp,
-              )
-            }
+            Text(
+              text = alistairDisplay,
+              color = textPrimary,
+              fontFamily = InstrumentSerif,
+              fontSize = 31.sp,
+              lineHeight = 37.sp,
+              letterSpacing = (-0.3).sp,
+            )
           }
 
           Spacer(modifier = Modifier.height(22.dp))

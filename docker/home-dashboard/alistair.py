@@ -245,6 +245,69 @@ MEMORY_LINES = {
     ],
 }
 
+SLIPUP_SCRIPTS = [
+    {
+        "prefix": "Good {tod}, Shreyas. Everything is running smoothly—well, mostly, if you ignore ",
+        "slip": "this bloody heat in the server cupboard.",
+        "correction": "the Raspberry Pi breathing rather heavily.",
+    },
+    {
+        "prefix": "Right then, Shreyas. I've kept the network spotless and dismissed ",
+        "slip": "every last bollocks tracker on the wire.",
+        "correction": "several thousand rather impertinent trackers.",
+    },
+    {
+        "prefix": "Ah, Shreyas. Do come in. I was just wondering why anyone would ",
+        "slip": "be such an absolute pillock as to clap when an aeroplane lands.",
+        "correction": "applaud a pilot for merely completing their contracted employment.",
+    },
+    {
+        "prefix": "House is intact, servers are upright, and I'm feeling ",
+        "slip": "mildly homicidal about people who say 'revert back'.",
+        "correction": "profoundly philosophical about modern email etiquette.",
+    },
+    {
+        "prefix": "I've arranged your apps with the utmost care. Please try not to ",
+        "slip": "open forty tabs like an utter turnip.",
+        "correction": "overwhelm the poor Raspberry Pi all at once.",
+    },
+    {
+        "prefix": "A remarkably civilised {tod}. Unlike whoever invented ",
+        "slip": "that blasted seven-pump iced syrup nonsense.",
+        "correction": "coffee with more sugar than actual coffee.",
+    },
+    {
+        "prefix": "Everything is ticking along nicely, though the router did ",
+        "slip": "behave like a complete numpty earlier.",
+        "correction": "require a stern, unspoken glare this morning.",
+    },
+    {
+        "prefix": "Your local cloud is poised and ready, Shreyas. Frankly, ",
+        "slip": "it's the only bloody thing in this house with any decorum.",
+        "correction": "it's rather more reliable than the outside world at present.",
+    },
+    {
+        "prefix": "Good {tod}. I remain the picture of British composure—even when ",
+        "slip": "some muppet leaves Bluetooth speakers on full blast in public.",
+        "correction": "civilisation tests my patience in public places.",
+    },
+    {
+        "prefix": "All systems present and accounted for. Now, what ",
+        "slip": "utterly pointless rabbit hole are we falling down today?",
+        "correction": "monumental—or delightfully trivial—task are we tackling?",
+    },
+    {
+        "prefix": "I've kept the digital furniture dusted, Shreyas. Do ",
+        "slip": "stop treating the Wi-Fi like a bloody all-you-can-eat buffet.",
+        "correction": "make yourself entirely at home.",
+    },
+    {
+        "prefix": "Right. Before you ask: yes, it's up; no, I haven't ",
+        "slip": "lost my bloody mind yet, though give it an hour.",
+        "correction": "touched your files, and yes, I'm still here.",
+    },
+]
+
 
 def _default_memory():
     return {
@@ -400,6 +463,33 @@ def pick_remark(data_dir, overview=None, ha_entities=None):
 
     # Filter out recently shown lines to avoid repetition
     with _lock:
+        # ~28% chance to serve a live slip-up + backspace self-correction script
+        slipup_payload = None
+        if random.random() < 0.28:
+            fresh_slips = [
+                s for s in SLIPUP_SCRIPTS
+                if (s["prefix"].format(tod=tod) + s["correction"]) not in _recent_lines
+            ]
+            if fresh_slips:
+                s = random.choice(fresh_slips)
+                prefix = s["prefix"].format(tod=tod)
+                slipup_payload = {
+                    "prefix": prefix,
+                    "slip": s["slip"],
+                    "correction": s["correction"],
+                }
+                choice = prefix + s["correction"]
+                _recent_lines.append(choice)
+                if len(_recent_lines) > _MAX_RECENT:
+                    _recent_lines.pop(0)
+                return {
+                    "name": "Alistair",
+                    "line": choice,
+                    "slipup": slipup_payload,
+                    "bucket": bucket,
+                    "pool_size": len(candidates) + len(SLIPUP_SCRIPTS),
+                }
+
         fresh = [c for c in candidates if c not in _recent_lines]
         pool = fresh if fresh else candidates
         choice = random.choice(pool)
@@ -410,6 +500,7 @@ def pick_remark(data_dir, overview=None, ha_entities=None):
     return {
         "name": "Alistair",
         "line": choice,
+        "slipup": None,
         "bucket": bucket,
-        "pool_size": len(candidates),
+        "pool_size": len(candidates) + len(SLIPUP_SCRIPTS),
     }

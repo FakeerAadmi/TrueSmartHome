@@ -48,13 +48,65 @@ function trackEvent(type, target = null) {
   } catch (_) {}
 }
 
+let _typeRunId = 0;
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function typeText(el, target, startLen, runId, speedMs = 20) {
+  for (let i = startLen; i <= target.length; i++) {
+    if (runId !== _typeRunId) return false;
+    el.textContent = target.slice(0, i);
+    const ch = target[i - 1];
+    const extra = ch === "," || ch === "—" ? 95 : ch === "." || ch === "?" ? 160 : 0;
+    await sleep(speedMs + extra);
+  }
+  return true;
+}
+
+async function eraseChars(el, count, runId, speedMs = 18) {
+  let cur = el.textContent;
+  for (let i = 0; i < count; i++) {
+    if (runId !== _typeRunId) return false;
+    cur = cur.slice(0, -1);
+    el.textContent = cur;
+    await sleep(speedMs);
+  }
+  return true;
+}
+
+async function animateAlistair(data) {
+  const el = document.getElementById("greeting");
+  const runId = ++_typeRunId;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) {
+    el.textContent = data.line || "";
+    return;
+  }
+
+  const slip = data.slipup;
+  if (slip && slip.prefix && slip.slip && slip.correction) {
+    const draft = slip.prefix + slip.slip;
+    if (!(await typeText(el, draft, 0, runId, 19))) return;
+    await sleep(420);
+    if (runId !== _typeRunId) return;
+    if (!(await eraseChars(el, slip.slip.length, runId, 16))) return;
+    await sleep(160);
+    if (runId !== _typeRunId) return;
+    await typeText(el, slip.prefix + slip.correction, slip.prefix.length, runId, 20);
+  } else if (data.line) {
+    await typeText(el, data.line, 0, runId, 19);
+  }
+}
+
 async function loadAlistair() {
   try {
     const res = await fetch("/api/alistair");
     if (!res.ok) return;
     const data = await res.json();
     if (data.line) {
-      document.getElementById("greeting").textContent = data.line;
+      animateAlistair(data);
     }
   } catch (_) {}
 }

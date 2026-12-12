@@ -7,6 +7,17 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
+data class AlistairSlipup(
+  val prefix: String,
+  val slip: String,
+  val correction: String,
+)
+
+data class AlistairReply(
+  val line: String,
+  val slipup: AlistairSlipup? = null,
+)
+
 data class ServiceDef(
   val id: String,
   val name: String,
@@ -63,14 +74,25 @@ object HomeApiClient {
     return activeBaseUrl
   }
 
-  fun fetchAlistair(): String {
+  fun fetchAlistairReply(): AlistairReply {
     val base = resolveBaseUrl()
     val req = Request.Builder().url("$base/api/alistair").get().build()
     client.newCall(req).execute().use { resp ->
-      val body = resp.body?.string().orEmpty()
-      return JSONObject(body).optString("line", "House is upright, Shreyas.")
+      val root = JSONObject(resp.body?.string().orEmpty())
+      val line = root.optString("line", "House is upright, Shreyas.")
+      val slipObj = root.optJSONObject("slipup")
+      val slipup = if (slipObj != null) {
+        AlistairSlipup(
+          prefix = slipObj.optString("prefix", ""),
+          slip = slipObj.optString("slip", ""),
+          correction = slipObj.optString("correction", ""),
+        )
+      } else null
+      return AlistairReply(line = line, slipup = slipup)
     }
   }
+
+  fun fetchAlistair(): String = fetchAlistairReply().line
 
   fun fetchOverview(): Pair<Boolean, List<ServiceDef>> {
     val base = resolveBaseUrl()
