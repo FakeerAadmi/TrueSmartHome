@@ -116,10 +116,6 @@ async function loadAlistair() {
     if (!res.ok || runId !== _typeRunId) return;
     const data = await res.json();
     if (runId !== _typeRunId) return;
-    if (data.device) {
-      const label = document.getElementById("steward-name");
-      if (label) label.textContent = `Alistair · ${data.device}`;
-    }
     if (data.line) {
       _typeRunId--; // restore so animateAlistair owns next id
       animateAlistair(data);

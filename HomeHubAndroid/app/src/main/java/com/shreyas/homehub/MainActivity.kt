@@ -15,6 +15,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
@@ -692,27 +693,32 @@ private fun HomeHubApp(externalUrl: String?, onConsumeExternalUrl: () -> Unit) {
 @Composable
 private fun TypingDotsWave(color: Color) {
   val transition = rememberInfiniteTransition(label = "dots_wave")
+  val phase by transition.animateFloat(
+    initialValue = 0f,
+    targetValue = 1f,
+    animationSpec = infiniteRepeatable(
+      animation = tween(durationMillis = 1200, easing = LinearEasing),
+      repeatMode = RepeatMode.Restart,
+    ),
+    label = "wave_phase",
+  )
   Row(
     horizontalArrangement = Arrangement.spacedBy(7.dp),
     verticalAlignment = Alignment.CenterVertically,
     modifier = Modifier.padding(vertical = 12.dp),
   ) {
     repeat(3) { index ->
-      val offsetY by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = -7f,
-        animationSpec = infiniteRepeatable(
-          animation = tween(durationMillis = 520, delayMillis = index * 140, easing = FastOutSlowInEasing),
-          repeatMode = RepeatMode.Reverse,
-        ),
-        label = "dot_$index",
-      )
+      // Sequential wave: dot 0 -> dot 1 -> dot 2 -> brief rest -> repeat
+      val start = index * 0.16f
+      val end = start + 0.36f
+      val local = if (phase in start..end) (phase - start) / 0.36f else 0f
+      val wave = kotlin.math.sin(local * Math.PI).toFloat()
       Box(
         modifier = Modifier
-          .offset(y = offsetY.dp)
+          .offset(y = (-7f * wave).dp)
           .size(7.dp)
           .clip(CircleShape)
-          .background(color),
+          .background(color.copy(alpha = 0.38f + 0.62f * wave)),
       )
     }
   }

@@ -247,29 +247,29 @@ MEMORY_LINES = {
 
 DEVICE_LINES = {
     "Pixel 8a": [
-        "Back on the Pixel 8a, Shreyas? Putting off opening the MacBook, are we?",
-        "Good {tod}, Shreyas. Checking the house from your Pixel 8a—very on-the-move.",
-        "Ah, the Pixel 8a checks in. Everything's upright while you're wandering about.",
+        "Back on your mobile, Shreyas? Putting off opening the Mac, are we?",
+        "Good {tod}, Shreyas. Checking the house from your phone—very on-the-move.",
+        "Ah, checking in on your mobile again. Everything's upright while you're wandering about.",
     ],
     "MacBook": [
-        "On the MacBook, Shreyas. I trust you're doing something productive and not merely rearranging twenty browser tabs.",
-        "Good {tod}, Shreyas. MacBook's awake, servers are humming, and your tea is still purely theoretical.",
-        "Ah, the MacBook. Now we're pretending to be terribly serious, are we?",
+        "On your Mac, Shreyas. I trust you're doing something productive and not merely rearranging twenty browser tabs.",
+        "Good {tod}, Shreyas. Laptop's awake, servers are humming, and your tea is still purely theoretical.",
+        "Ah, the Mac again. Now we're pretending to be terribly serious, are we?",
     ],
     "Lenovo": [
-        "On the Lenovo, Shreyas? Careful—that GTX 1650 is already doing the heavy lifting for your photos.",
-        "Good {tod}, Shreyas. Visiting from the Lenovo—nice to see the big machine earning its electricity.",
+        "On the laptop, Shreyas? Careful—that graphics card is already doing the heavy lifting for your photos.",
+        "Good {tod}, Shreyas. Visiting from the big laptop—nice to see it earning its electricity.",
     ],
     "Varsha": [
         "Good {tod}, Varsha. I've kept the house tidy, and Cooking and Gardening are ready whenever you'd like.",
-        "Lovely to see you, Varsha. Everything is working smoothly on the Nord—no internet needed for your reading.",
+        "Lovely to see you, Varsha. Everything is working smoothly on your mobile—no internet needed for your reading.",
         "Ah, Varsha! Do make yourself comfortable. If Shreyas has been hogging the Wi-Fi, you have my full permission to blame him.",
         "A very pleasant {tod} to you, Varsha. Wikipedia, Hindi articles, and recipes are all waiting right below.",
         "Good {tod}, Mrs. Varsha. The home is peaceful, the lights are behaving, and everything's right where you left it.",
     ],
     "Shravani": [
         "Well, well—Shravani! Back from Thane for the weekend, or still lingering after yesterday's visit?",
-        "Ah, Shravani's iPhone 16 graces the network. Do tell me the drive in from Thane wasn't too dreadful.",
+        "Ah, Shravani checks in from her mobile. Do tell me the drive in from Thane wasn't too dreadful.",
         "Good {tod}, Shravani. Lovely to have you around this weekend—Shreyas's servers were starting to miss civilised company.",
         "Shravani! Visiting from Thane again? Make yourself at home; the Wi-Fi's fast and Alistair is entirely at your service.",
         "Always a pleasure, Shravani. I've kept the place spotless since yesterday.",
