@@ -89,14 +89,19 @@ class ThemeProxyHandler(BaseHTTPRequestHandler):
 
         ctype = (resp.getheader("Content-Type") or "").lower()
         if "text/html" in ctype and self.command == "GET":
+            base_asset = "http://100.83.26.115:3000" if (host == "100.83.26.115" or host == "pi" or host.endswith(".ts.net")) else "http://home.pi.local"
+            snippet = (
+                f'<link rel="stylesheet" href="{base_asset}/shared-theme.css">'
+                f'<script src="{base_asset}/shared-nav.js" defer></script>'
+            ).encode("utf-8")
             lower = raw.lower()
             idx = lower.rfind(b"</head>")
             if idx != -1:
-                raw = raw[:idx] + INJECT_SNIPPET + raw[idx:]
+                raw = raw[:idx] + snippet + raw[idx:]
             else:
                 idx_body = lower.rfind(b"</body>")
                 if idx_body != -1:
-                    raw = raw[:idx_body] + INJECT_SNIPPET + raw[idx_body:]
+                    raw = raw[:idx_body] + snippet + raw[idx_body:]
 
         self.send_response(resp.status)
         for k, v in resp.getheaders():

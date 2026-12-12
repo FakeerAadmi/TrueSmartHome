@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Instrument Serif";
-  src: url("http://home.pi.local/fonts/instrument-serif-400.woff2") format("woff2");
+  src: url("/fonts/instrument-serif-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family: "Plus Jakarta Sans";
-  src: url("http://home.pi.local/fonts/jakarta-400.woff2") format("woff2");
+  src: url("/fonts/jakarta-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -16,7 +16,7 @@
 
 @font-face {
   font-family: "Plus Jakarta Sans";
-  src: url("http://home.pi.local/fonts/jakarta-500.woff2") format("woff2");
+  src: url("/fonts/jakarta-500.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -24,7 +24,7 @@
 
 @font-face {
   font-family: "Plus Jakarta Sans";
-  src: url("http://home.pi.local/fonts/jakarta-600.woff2") format("woff2");
+  src: url("/fonts/jakarta-600.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -32,10 +32,12 @@
 
 :root {
   --pi-bg: #0e0e10;
-  --pi-glass: rgba(28, 28, 31, 0.74);
+  --pi-glass: rgba(22, 22, 25, 0.78);
+  --pi-glass-hover: rgba(36, 36, 40, 0.86);
   --pi-hairline: rgba(255, 255, 255, 0.085);
   --pi-text: #f5f5f7;
   --pi-muted: #98989f;
+  --pi-radius: 16px;
   color-scheme: dark;
 }
 
@@ -44,44 +46,124 @@ html, body {
   background-color: var(--pi-bg) !important;
   color: var(--pi-text) !important;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* Harmonize headings across Kiwix, Kavita, BentoPDF, IT-Tools, CyberChef */
+body {
+  padding-bottom: 68px !important;
+}
+
+/* Expressive editorial headings */
 h1, h2, .mw-page-title-main, .firstHeading {
   font-family: "Instrument Serif", "New York", Georgia, serif !important;
   font-weight: 400 !important;
   letter-spacing: -0.01em;
 }
 
-/* Frosted surfaces & hairline borders for common containers */
+/* Minimalist frosted surfaces & hairline borders */
 header, nav, .navbar, .topbar, .card, .panel, .modal-content, .dropdown-menu,
-.kiwix-header, #kiwixtoolbarwrapper, .v-card, .n-card, .bg-white, .bg-light {
+.kiwix-header, #kiwixtoolbarwrapper, .v-card, .n-card, .bg-white, .bg-light,
+.Island, .App-menu__left, .App-toolbar-container {
   background-color: var(--pi-glass) !important;
+  background-image: none !important;
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   border-color: var(--pi-hairline) !important;
+  box-shadow: none !important;
   color: var(--pi-text) !important;
+}
+
+.card, .panel, .v-card, .n-card, .modal-content {
+  border-radius: var(--pi-radius) !important;
+  border: 1px solid var(--pi-hairline) !important;
 }
 
 input, select, textarea {
-  background-color: rgba(20, 20, 23, 0.85) !important;
+  background-color: rgba(18, 18, 21, 0.9) !important;
   color: var(--pi-text) !important;
-  border-color: var(--pi-hairline) !important;
+  border: 1px solid var(--pi-hairline) !important;
   border-radius: 12px !important;
 }
 
-/* Kiwix article readability on dark neutral canvas */
-.mw-body, #content, main, article {
+button, .btn {
+  border-radius: 999px !important;
+  font-family: "Plus Jakarta Sans", -apple-system, sans-serif !important;
+}
+
+/* ---------------- Kiwix (wiki.home.pi.local) ---------------- */
+html[data-pi-app="wiki"] #content,
+html[data-pi-app="wiki"] .mw-body,
+html[data-pi-app="wiki"] main,
+html[data-pi-app="wiki"] article {
   background-color: transparent !important;
+  color: var(--pi-text) !important;
+  max-width: 780px !important;
+  margin-inline: auto !important;
+  padding-inline: 18px !important;
+  line-height: 1.68 !important;
+  font-size: 1.02rem !important;
+  border: 0 !important;
+}
+
+html[data-pi-app="wiki"] .mw-body a:not(.new) {
+  color: #8ab4f8 !important;
+}
+
+html[data-pi-app="wiki"] .infobox,
+html[data-pi-app="wiki"] table.wikitable {
+  background-color: var(--pi-glass) !important;
+  border: 1px solid var(--pi-hairline) !important;
+  border-radius: 14px !important;
   color: var(--pi-text) !important;
 }
 
-.mw-body a:not(.new) {
-  color: #7eb6ff !important;
+html[data-pi-app="wiki"] table.wikitable th {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: var(--pi-text) !important;
 }
 
-/* Dark scrollbars */
-::-webkit-scrollbar { width: 8px; height: 8px; }
+/* ---------------- Kavita (read.home.pi.local) ---------------- */
+html[data-pi-app="read"] img {
+  border-radius: 12px !important;
+}
+
+/* ---------------- Excalidraw (draw.home.pi.local) ---------------- */
+html[data-pi-app="draw"] body {
+  padding-bottom: 0 !important;
+}
+
+/* ---------------- Mobile Optimization (all sub-apps) ---------------- */
+@media (max-width: 720px) {
+  body {
+    padding-bottom: 74px !important;
+  }
+
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  table {
+    display: block !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  html[data-pi-app="wiki"] .infobox {
+    float: none !important;
+    width: 100% !important;
+    margin: 12px 0 !important;
+  }
+
+  html[data-pi-app="wiki"] #content,
+  html[data-pi-app="wiki"] .mw-body {
+    padding-inline: 14px !important;
+    font-size: 0.98rem !important;
+  }
+}
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: #0e0e10; }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
