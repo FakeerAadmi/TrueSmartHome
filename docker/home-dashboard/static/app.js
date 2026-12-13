@@ -227,6 +227,26 @@ function renderHaSummary(entities) {
   const vacOff = vacState === "unavailable" || vacState === "unknown";
   const vacBat = val("sensor.l10_prime_battery_level", "—");
 
+  const aqiRaw = val("sensor.aqi_monitor_aqi", "unavailable");
+  const aqiOff = aqiRaw === "unavailable" || aqiRaw === "unknown";
+  const aqiNum = Number(aqiRaw);
+  const aqiBand = aqiOff
+    ? "Offline"
+    : aqiNum <= 50
+      ? "Good"
+      : aqiNum <= 100
+        ? "Satisfactory"
+        : aqiNum <= 200
+          ? "Moderate"
+          : aqiNum <= 300
+            ? "Poor"
+            : "Severe";
+  const pm25 = val("sensor.aqi_monitor_pm25", "—");
+  const pm10 = val("sensor.aqi_monitor_pm10", "—");
+  const aqiTemp = val("sensor.aqi_monitor_temperature", "—");
+  const aqiHum = val("sensor.aqi_monitor_humidity", "—");
+  const tvoc = val("sensor.aqi_monitor_tvoc", "—");
+
   const lenovoState = val("switch.lenovo_l340_gaming_pc", "off");
   const lenovoOn = lenovoState === "on";
   const tvState = val("media_player.tv", "off");
@@ -257,6 +277,13 @@ function renderHaSummary(entities) {
           <button class="soft-btn" data-ha="climate/set_temperature" data-payload='{"entity_id":"climate.bedroom_air_conditioner","temperature":${Number(acTarget) + 1}}'>+1°</button>
           <button class="soft-btn ${!acIsOff ? "on" : ""}" data-ha="climate/toggle" data-payload='{"entity_id":"climate.bedroom_air_conditioner"}'>${!acIsOff ? "Turn Off" : "Turn On"}</button>
         </div>
+      </div>
+
+      <div class="ha-col">
+        <span class="ha-label">Air · 2nd Floor</span>
+        <div class="ha-value">${aqiOff ? "Off" : `${aqiRaw} AQI`}</div>
+        <div class="ha-detail">${aqiOff ? "Monitor offline" : `${aqiBand} · PM2.5 ${pm25} · PM10 ${pm10}`}</div>
+        <div class="ha-detail">${aqiOff ? "—" : `${aqiTemp}° · ${aqiHum}% · TVOC ${tvoc} ppb`}</div>
       </div>
 
       <div class="ha-col">

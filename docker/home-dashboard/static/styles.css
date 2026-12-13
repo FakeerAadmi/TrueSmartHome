@@ -614,10 +614,13 @@ body {
     border-block-start: 0;
   }
 
-  .ha-col:nth-child(3) {
-    grid-column: 1 / -1;
-    border-inline-start: 0;
+  .ha-col:nth-child(3),
+  .ha-col:nth-child(4) {
     border-block-start: 1px solid var(--hairline);
+  }
+
+  .ha-col:nth-child(3) {
+    border-inline-start: 0;
   }
 
   .app-grid {

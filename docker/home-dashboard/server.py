@@ -17,6 +17,107 @@ import offline_dbs
 import theme_proxy
 import vault_store
 
+AQI_LATEST_PATH = lambda: os.path.join(DATA_DIR, "aqi_latest.json")
+AQI_RAW_LOG = lambda: os.path.join(DATA_DIR, "aqi_raw.log")
+AQI_UPSTREAM_IP = "140.245.254.77"
+
+# Prana Air / AQI.in numeric sensor IDs (verified & updated once live payload is captured)
+AQI_SENSOR_MAP = {
+    1: ("aqi", "AQI", "AQI", "aqi"),
+    3: ("pm25", "PM2.5", "µg/m³", "pm25"),
+    4: ("pm10", "PM10", "µg/m³", "pm10"),
+    5: ("pm1", "PM1.0", "µg/m³", "pm1"),
+    11: ("temperature", "Temperature", "°C", "temperature"),
+    12: ("humidity", "Humidity", "%", "humidity"),
+    13: ("noise", "Noise", "dB", None),
+    18: ("hcho", "HCHO", "mg/m³", None),
+    30: ("tvoc", "TVOC", "ppb", "volatile_organic_compounds_parts"),
+    71: ("pc03", "Particles >0.3µm", "#/0.1L", None),
+    72: ("pc05", "Particles >0.5µm", "#/0.1L", None),
+    73: ("pc10", "Particles >1.0µm", "#/0.1L", None),
+    74: ("pc25", "Particles >2.5µm", "#/0.1L", None),
+    75: ("pc50", "Particles >5.0µm", "#/0.1L", None),
+    76: ("pc100", "Particles >10µm", "#/0.1L", None),
+}
+
+
+def handle_aqi_ingest(raw_bytes, content_type):
+    from urllib.parse import parse_qs
+    text = raw_bytes.decode("utf-8", errors="replace")
+    try:
+        with open(AQI_RAW_LOG(), "a") as lf:
+            lf.write(f"{int(time.time())} ct={content_type} body={text}\n")
+    except Exception:
+        pass
+
+    payload = None
+    if "jsonData=" in text:
+        qs = parse_qs(text, keep_blank_values=True)
+        jd = qs.get("jsonData", [""])[0]
+        if jd:
+            payload = json.loads(jd)
+    elif text.strip().startswith("{"):
+        payload = json.loads(text)
+
+    if isinstance(payload, dict):
+        readings = {}
+        raw_pairs = {}
+        for item in payload.get("data") or []:
+            if isinstance(item, (list, tuple)) and len(item) >= 2:
+                sid, val = item[0], item[1]
+                raw_pairs[str(sid)] = val
+                if sid in AQI_SENSOR_MAP:
+                    key, label, unit, dev_cls = AQI_SENSOR_MAP[sid]
+                    readings[key] = {"value": val, "label": label, "unit": unit, "device_class": dev_cls}
+        doc = {
+            "serialNo": payload.get("serialNo"),
+            "hwId": payload.get("hwId"),
+            "updated_at": int(time.time()),
+            "readings": readings,
+            "raw": raw_pairs,
+        }
+        try:
+            with open(AQI_LATEST_PATH(), "w") as f:
+                json.dump(doc, f)
+        except Exception:
+            pass
+        threading.Thread(target=push_aqi_to_ha, args=(doc,), daemon=True).start()
+
+    # Relay upstream to real data.aqi.in so the AQI.in app keeps working
+    try:
+        req = urllib.request.Request(
+            f"http://{AQI_UPSTREAM_IP}/api/v1/SendSensordata",
+            data=raw_bytes,
+            headers={
+                "Host": "data.aqi.in",
+                "Content-Type": content_type or "application/x-www-form-urlencoded",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status, resp.read()
+    except Exception:
+        return 200, b'{"status":"success"}'
+
+
+def push_aqi_to_ha(doc):
+    readings = doc.get("readings") or {}
+    serial = doc.get("serialNo") or "aqi_monitor"
+    for key, info in readings.items():
+        attrs = {
+            "friendly_name": f"AQI Monitor {info['label']}",
+            "unit_of_measurement": info["unit"],
+            "state_class": "measurement",
+            "serial_no": serial,
+            "source": "aqi.in",
+        }
+        if info.get("device_class"):
+            attrs["device_class"] = info["device_class"]
+        ha_request("POST", f"/api/states/sensor.aqi_monitor_{key}", {
+            "state": str(info["value"]),
+            "attributes": attrs,
+        })
+
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
@@ -296,6 +397,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self.send_json(400, {"error": str(e)})
 
+        if path == "/api/aqi":
+            try:
+                if os.path.exists(AQI_LATEST_PATH()):
+                    with open(AQI_LATEST_PATH(), "r") as f:
+                        return self.send_json(200, json.load(f))
+            except Exception:
+                pass
+            return self.send_json(200, {"updated_at": None, "readings": {}, "raw": {}})
+
         if path.startswith("/api/octo/"):
             return self.proxy_octo("GET")
 
@@ -470,6 +580,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "sensor.adguard_",
                 "media_player.tv",
                 "sensor.nashik_",
+                "sensor.aqi_monitor_",
             )
             filtered = {}
             for item in states:
@@ -535,6 +646,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+
+        if path.lower() == "/api/v1/sendsensordata":
+            length = int(self.headers.get("Content-Length", "0") or "0")
+            raw_bytes = self.rfile.read(length) if length > 0 else b""
+            code, resp_body = handle_aqi_ingest(raw_bytes, self.headers.get("Content-Type", ""))
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(resp_body)))
+            self.end_headers()
+            self.wfile.write(resp_body)
+            return
 
         if path.startswith("/api/octo/"):
             return self.proxy_octo("POST")
