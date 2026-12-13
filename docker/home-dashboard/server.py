@@ -45,6 +45,7 @@ SERVICES = [
     {"id": "vault", "name": "Family Vault", "sub": "vault.home.pi.local", "url": "http://vault.home.pi.local", "probe": "http://127.0.0.1:3000/vault.html", "category": "offline"},
     {"id": "print", "name": "3D Printer", "sub": "print.home.pi.local", "url": "http://print.home.pi.local", "probe": "http://octoprint:80/", "category": "infra"},
     {"id": "cam", "name": "Cameras", "sub": "cam.home.pi.local", "url": "http://cam.home.pi.local", "probe": "http://192.168.10.100:1984/api/streams", "category": "infra"},
+    {"id": "nvr", "name": "Frigate NVR", "sub": "nvr.home.pi.local", "url": "http://nvr.home.pi.local", "probe": "http://192.168.10.67:5000/api/stats", "category": "infra"},
     {"id": "photos", "name": "Noodle Gallery", "sub": "photos.home.pi.local", "url": "http://photos.home.pi.local", "probe": "http://gallery-server:2283/api/server/ping", "category": "media"},
     {"id": "music", "name": "Navidrome Music", "sub": "music.home.pi.local", "url": "http://music.home.pi.local", "probe": "http://192.168.10.100:4533/ping", "category": "media"},
     {"id": "ha", "name": "Home Assistant", "sub": "ha.home.pi.local", "url": "http://ha.home.pi.local", "probe": "http://192.168.10.100:8123/", "category": "infra"},
