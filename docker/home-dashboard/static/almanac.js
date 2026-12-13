@@ -39,6 +39,7 @@
     "Human Body & Medicine",
     "Art, Music & Language",
     "Everyday Science",
+    "Cinema & Trivia",
   ];
 
   // Theme sync
@@ -90,7 +91,7 @@
       filterRow.appendChild(makeSelect([["All", "All habitats"], ["Garden & Urban", "Garden & Urban"], ["Wetland & Water", "Wetland & Water"], ["Forest & Woodland", "Forest & Woodland"], ["Grassland & Open", "Grassland & Open"], ["Raptor & Sky", "Raptor & Sky"]], state.birdHabitat, (v) => { state.birdHabitat = v; fetchData(); }));
     } else if (activeTab === "movies") {
       filterRow.appendChild(makeSelect([
-        ["All", "All genres"], ["Drama", "Drama"], ["Comedy", "Comedy"], ["Action", "Action"],
+        ["All", "All genres"], ["Bollywood", "Bollywood"], ["Drama", "Drama"], ["Comedy", "Comedy"], ["Action", "Action"],
         ["Thriller", "Thriller"], ["Horror", "Horror"], ["Science Fiction", "Sci-Fi"],
         ["Animation", "Animation"], ["Adventure", "Adventure"], ["Documentary", "Documentary"],
       ], state.movieGenre, (v) => { state.movieGenre = v; state.movieOffset = 0; fetchData(); }));
@@ -178,6 +179,7 @@
     }
     grid.innerHTML = items.map((b) => `
       <article class="card">
+        ${b.image_url ? `<img class="bird-thumb" src="${esc(b.image_url)}" alt="${esc(b.common_name)}" loading="lazy" />` : ""}
         <div class="card-top">
           <span class="card-title">${esc(b.common_name)}</span>
           <span class="card-meta">${esc(b.size)} &middot; ${esc(b.region)}</span>

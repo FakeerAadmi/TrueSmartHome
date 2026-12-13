@@ -8,6 +8,7 @@ import os
 import re
 import sqlite3
 
+from bollywood_seed import BOLLYWOOD_MOVIES
 from facts_seed import FACTS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -87,6 +88,39 @@ BIRDS = [
     ("Magpie Goose", "Anseranas semipalmata", "Anseranatidae", "Global", "Large", "Black,White", "Wetland & Water", "Flat / Water", "Loud nasal honking", "Distinctive pied black-and-white waterbird with long yellowish-orange legs and a prominent knob on the crown.", "Least Concern"),
     ("Great Blue Heron", "Ardea herodias", "Ardeidae", "Global", "Large", "Blue,Grey,White,Black", "Wetland & Water", "Dagger / Fish", "Deep harsh croak 'frahnk'", "Huge slate-blue-grey heron with white face, black crown stripe extending into plumes, and dagger-like yellow-orange bill.", "Least Concern"),
     ("Common Kestrel", "Falco tinnunculus", "Falconidae", "India & Global", "Medium", "Brown,Grey,Black", "Raptor & Sky", "Hooked / Raptor", "Shrill repeated 'kee-kee-kee'", "Chestnut-brown back spotted black; male has blue-grey head and grey tail with a single broad black tip; famous for hovering into the wind.", "Least Concern"),
+    ("Indian Pitta", "Pitta brachyura", "Pittidae", "India", "Small", "Green,Blue,Yellow,Red/Orange,White", "Forest & Woodland", "Slender / Insect", "Loud clear two-note whistle 'whee-tew' at dawn", "Jewel-like 'Navrang' (nine-coloured) ground bird: green back, turquoise shoulder patch, buff belly, crimson vent, and black-and-white striped head.", "Least Concern"),
+    ("Crested Serpent Eagle", "Spilornis cheela", "Accipitridae", "India", "Large", "Brown,Black,White,Yellow", "Forest & Woodland", "Hooked / Raptor", "High ringing three-note 'kluee-wip-wip' while soaring", "Dark chocolate-brown eagle with white-spotted belly, bright yellow cere/lore, bushy black-and-white nape crest, and broad white tail-band.", "Least Concern"),
+    ("Black-winged Kite", "Elanus caeruleus", "Accipitridae", "India & Global", "Medium", "White,Grey,Black,Red/Orange", "Grassland & Open", "Hooked / Raptor", "Soft whistling 'gree-er'", "Compact owl-faced raptor: snowy white below, pale gull-grey above, striking black shoulder patches, and piercing ruby-red eyes; hovers like a kestrel.", "Least Concern"),
+    ("Eurasian Collared Dove", "Streptopelia decaocto", "Columbidae", "India & Global", "Medium", "Grey,Brown,Black", "Grassland & Open", "Conical / Seed", "Monotonous three-syllable 'coo-COOO-cuk'", "Pale sandy-grey dove with a neat narrow black half-collar edged in white around the back of the neck.", "Least Concern"),
+    ("Purple Heron", "Ardea purpurea", "Ardeidae", "India & Global", "Large", "Grey,Brown,Red/Orange,Black", "Wetland & Water", "Dagger / Fish", "Harsh 'frarnk' croak", "Slender, snake-necked reed heron with slate-grey wings, chestnut neck striped in black, and dark rufous-purple flanks.", "Least Concern"),
+    ("Bronze-winged Jacana", "Metopidius indicus", "Jacanidae", "India", "Medium", "Green,Black,Blue,Iridescent", "Wetland & Water", "Slender / Insect", "Wheezy piping 'seek-seek-seek'", "Metallic bronze-green wings contrasting with glossy black neck and belly, bright white eyebrow, and extraordinarily long toes for walking on lily pads.", "Least Concern"),
+    ("Pheasant-tailed Jacana", "Hydrophasianus chirurgus", "Jacanidae", "India", "Medium", "White,Brown,Yellow,Black", "Wetland & Water", "Slender / Insect", "Nasal mewing 'mew-on'", "Breeding bird wears a snow-white head, golden-yellow hindneck, chocolate body, and sweeping pheasant-like arched black tail.", "Least Concern"),
+    ("Woolly-necked Stork", "Ciconia episcopus", "Ciconiidae", "India", "Large", "Black,White", "Wetland & Water", "Dagger / Fish", "Mostly silent", "Glossy black stork with iridescent green-purple sheen, stark white 'woolly' feathered neck, and a black skullcap.", "Near Threatened"),
+    ("River Tern", "Sterna aurantia", "Laridae", "India", "Medium", "Grey,White,Black,Yellow", "Wetland & Water", "Dagger / Fish", "Sharp 'kyerr' tern call", "Graceful freshwater tern with pearl-grey wings, deep forked tail, bright yellow bill, and glossy jet-black cap in breeding plumage.", "Vulnerable"),
+    ("Yellow-wattled Lapwing", "Vanellus malabaricus", "Charadriidae", "India", "Medium", "Brown,Black,Yellow,White", "Grassland & Open", "Slender / Insect", "Sharp plaintive 'twee-it'", "Sandy-brown dryland plover with a crisp black cap bordered in white, bright lemon-yellow facial wattles, and yellow legs.", "Least Concern"),
+    ("Long-tailed Shrike", "Lanius schach", "Laniidae", "India", "Small", "Black,Brown,White,Red/Orange", "Grassland & Open", "Hooked / Raptor", "Harsh scolding chatter plus mimicry", "Bold bandit-masked songbird with grey crown, rufous back and flanks, white throat, and a long graduated black tail.", "Least Concern"),
+    ("Bay-backed Shrike", "Lanius vittatus", "Laniidae", "India", "Small", "Black,White,Brown,Grey", "Grassland & Open", "Hooked / Raptor", "Harsh churring notes", "Neat shrike with broad black mask, pale grey crown, rich maroon-chestnut mantle, and crisp white rump.", "Least Concern"),
+    ("Pied Bushchat", "Saxicola caprata", "Muscicapidae", "India", "Tiny", "Black,White,Brown", "Grassland & Open", "Slender / Insect", "Clear whistling song from bush tops", "Male is entirely jet-black except for a bold white wing-patch and white rump; female is warm earthy brown with a rufous rump.", "Least Concern"),
+    ("Indian Silverbill", "Euodice malabarica", "Estrildidae", "India", "Tiny", "Brown,White,Black", "Grassland & Open", "Conical / Seed", "Soft metallic 'cheep-cheep'", "Warm sandy-brown munia with pale buff belly, crisp white rump, pointed black tail, and a chunky silvery-grey conical bill.", "Least Concern"),
+    ("Chestnut-tailed Starling", "Sturnia malabarica", "Sturnidae", "India", "Small", "Grey,Red/Orange,White", "Forest & Woodland", "Slender / Insect", "Musical chattering whistles", "Silvery-grey back, pale streaked head, warm cinnamon-rufous belly and outer tail feathers, and a yellow-tipped blue bill.", "Least Concern"),
+    ("Brahminy Starling", "Sturnia pagodarum", "Sturnidae", "India", "Small", "Brown,Black,Yellow", "Garden & Urban", "Slender / Insect", "Pleasant warbling chatter", "Warm buff-orange body, grey wings, glossy black crest trailing down the nape, and yellow-tipped blue bill.", "Least Concern"),
+    ("Rosy Starling", "Pastor roseus", "Sturnidae", "India & Global", "Small", "Red/Orange,Black", "Grassland & Open", "Slender / Insect", "Noisy communal roost chatter", "Winter visitor in huge swirling murmurations; breeding adult has pastel rose-pink body contrasting with glossy black head, wings, and tail.", "Least Concern"),
+    ("Asian Paradise-Flycatcher", "Terpsiphone paradisi", "Monarchidae", "India", "Medium", "White,Black,Blue", "Forest & Woodland", "Slender / Insect", "Sharp 'zweet'", "Adult male in white morph trails foot-long white ribbon tail streamers below a glossy black crested head.", "Least Concern"),
+    ("Malabar Trogon", "Harpactes fasciatus", "Trogonidae", "India", "Medium", "Red/Orange,Black,White", "Forest & Woodland", "Hooked / Fruit", "Low cat-like mewing", "Shy rainforest bird; male has black head, white breast-band, and dazzling crimson belly; female is warm ochre-brown.", "Least Concern"),
+    ("Flame-throated Bulbul", "Rubigula gularis", "Pycnonotidae", "India", "Small", "Yellow,Black,Red/Orange", "Forest & Woodland", "Slender / Insect", "Bubbly cheerful whistle", "State bird of Goa; olive-green upperparts, bright yellow belly, glossy black crestless head, white eye, and glowing ruby-red throat.", "Least Concern"),
+    ("Blue Rock Thrush", "Monticola solitarius", "Muscicapidae", "India & Global", "Small", "Blue,Grey,Brown", "Grassland & Open", "Slender / Insect", "Clear melancholic flute phrases", "Male in breeding plumage is entirely deep dusty cobalt-blue; favours rocky cliffs, forts, and stone rooftops in winter.", "Least Concern"),
+    ("Indian Courser", "Cursorius coromandelicus", "Glareolidae", "India", "Small", "Brown,Black,Red/Orange,White", "Grassland & Open", "Slender / Insect", "Low 'gwaat' on takeoff", "Long-legged dry-plains runner with chestnut crown, bold black-and-white eye-stripe, rufous breast, and curved black bill.", "Least Concern"),
+    ("Eurasian Spoonbill", "Platalea leucorodia", "Threskiornithidae", "India & Global", "Large", "White,Yellow,Black", "Wetland & Water", "Flat / Water", "Generally silent", "Tall all-white wading bird instantly identified by its long flat black bill flared into a yellow-tipped spoon for sweeping shallows.", "Least Concern"),
+    ("Demoiselle Crane", "Grus virgo", "Gruidae", "India & Global", "Large", "Grey,Black,White", "Wetland & Water", "Dagger / Fish", "High musical trumpeting", "Smallest crane; blue-grey body, black neck plumes, and long sweeping white ear-tufts behind red eyes; winters in huge flocks in Gujarat/Rajasthan.", "Least Concern"),
+    ("Bar-headed Goose", "Anser indicus", "Anatidae", "India", "Large", "Grey,White,Black", "Wetland & Water", "Flat / Water", "Deep nasal honking", "Pale grey-and-white goose with two bold black bars across the back of its white head; famous for migrating straight over the Himalayas.", "Least Concern"),
+    ("Ruddy Shelduck", "Tadorna ferruginea", "Anatidae", "India & Global", "Large", "Red/Orange,White,Black", "Wetland & Water", "Flat / Water", "Loud resonant 'aang-aang' honk", "Rich golden-orange duck with pale cream head, black bill and tail, and white wing-patch visible in flight ('Brahminy Duck').", "Least Concern"),
+    ("Northern Pintail", "Anas acuta", "Anatidae", "India & Global", "Medium", "Brown,White,Grey", "Wetland & Water", "Flat / Water", "Soft flutey whistle (male)", "Sleek winter duck; male has chocolate-brown head, crisp white stripe running up the neck, and needle-sharp long central tail feathers.", "Least Concern"),
+    ("Osprey", "Pandion haliaetus", "Pandionidae", "India & Global", "Large", "Brown,White,Black", "Wetland & Water", "Hooked / Raptor", "Sharp whistling 'cheep-cheep'", "Fish-eating hawk with dark brown back, white belly, white crown with bold dark eye-stripe, and bent M-shaped wings in flight.", "Least Concern"),
+    ("Great Horned Owl", "Bubo virginianus", "Strigidae", "Global", "Large", "Brown,White,Yellow", "Forest & Woodland", "Hooked / Raptor", "Deep resonant 'hoo-h'HOO-hoo-hoo'", "Powerful mottled-brown owl with prominent ear tufts, white throat bib, and piercing golden-yellow eyes.", "Least Concern"),
+    ("Blue Jay", "Cyanocitta cristata", "Corvidae", "Global", "Small", "Blue,White,Black", "Forest & Woodland", "Conical / Seed", "Loud raucous 'jay-jay' and hawk mimicry", "Crested North American songbird with bright cobalt-blue back and crest, crisp white underparts, and black necklace.", "Least Concern"),
+    ("Northern Cardinal", "Cardinalis cardinalis", "Cardinalidae", "Global", "Small", "Red/Orange,Black", "Garden & Urban", "Conical / Seed", "Clear ringing 'cheer-cheer-cheer'", "Male is unmistakable brilliant crimson-red with a pointed crest, black face mask, and stout orange-red seed bill.", "Least Concern"),
+    ("Belted Kingfisher", "Megaceryle alcyon", "Alcedinidae", "Global", "Medium", "Blue,White,Red/Orange", "Wetland & Water", "Dagger / Fish", "Loud dry mechanical rattle", "Shaggy slate-blue crest, white collar, blue breast-band; female sports an extra chestnut belly-band.", "Least Concern"),
+    ("Superb Fairy-wren", "Malurus cyaneus", "Maluridae", "Global", "Tiny", "Blue,Black,Brown", "Garden & Urban", "Slender / Insect", "Rapid cascading reel", "Breeding male glows electric sapphire-blue on crown, cheeks, and back against velvety black and white.", "Least Concern"),
 ]
 
 RIDDLES = [
@@ -190,7 +224,8 @@ def main():
             beak TEXT NOT NULL,
             call_desc TEXT NOT NULL,
             field_marks TEXT NOT NULL,
-            conservation TEXT NOT NULL
+            conservation TEXT NOT NULL,
+            image_url TEXT NOT NULL DEFAULT ''
         );
 
         CREATE TABLE movies (
@@ -239,7 +274,7 @@ def main():
         BIRDS,
     )
 
-    # 2. Movies (merge Vega + Wikipedia 2010s + 2020s)
+    # 2. Movies (merge Vega + Wikipedia 2000s/2010s/2020s + Bollywood)
     seen_movies = {}
     vega_path = os.path.join(BUILD_DIR, "movies_vega.json")
     if os.path.exists(vega_path):
@@ -264,7 +299,7 @@ def main():
                 "overview": "",
             }
 
-    for fn in ("movies_wiki_2010s.json", "movies_wiki_2020s.json"):
+    for fn in ("movies_2000s.json", "movies_wiki_2010s.json", "movies_wiki_2020s.json"):
         p = os.path.join(BUILD_DIR, fn)
         if not os.path.exists(p):
             continue
@@ -297,6 +332,21 @@ def main():
                     "mpaa": "",
                     "overview": extract,
                 }
+
+    for title, year, genre, director, cast_list, rating, runtime, overview in BOLLYWOOD_MOVIES:
+        key = (title.lower(), year)
+        seen_movies[key] = {
+            "title": title,
+            "year": year,
+            "genre": genre,
+            "director": director,
+            "cast_list": cast_list,
+            "rating": rating,
+            "rt_rating": None,
+            "runtime": runtime,
+            "mpaa": "",
+            "overview": overview,
+        }
 
     movie_rows = [
         (
