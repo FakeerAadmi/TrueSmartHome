@@ -13,7 +13,7 @@
   document.getElementById("home-back").href = onTs ? "http://100.83.26.115:3000" : "http://home.pi.local";
   const go2rtcBase = onTs ? "http://100.83.26.115:1984" : "http://192.168.10.100:1984";
 
-  let hd = false;
+  let hd = true;
   const CAMS = [
     { id: "cam1", label: "Camera 1", sub: "Dahua HAC-HFW1209CP · Channel 1" },
     { id: "cam2", label: "Camera 2", sub: "Dahua HAC-HFW1209CP · Channel 2" },
@@ -41,6 +41,8 @@
   }
 
   const hdBtn = document.getElementById("quality-toggle");
+  hdBtn.textContent = "HD Mode: On";
+  hdBtn.classList.add("active");
   hdBtn.addEventListener("click", () => {
     hd = !hd;
     hdBtn.textContent = hd ? "HD Mode: On" : "HD Mode: Off";
