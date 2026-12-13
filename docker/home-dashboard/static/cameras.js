@@ -12,6 +12,12 @@
   const onTs = window.location.hostname === "100.83.26.115" || window.location.hostname === "pi" || window.location.hostname.endsWith(".ts.net");
   document.getElementById("home-back").href = onTs ? "http://100.83.26.115:3000" : "http://home.pi.local";
   const go2rtcBase = onTs ? "http://100.83.26.115:1984" : "http://192.168.10.100:1984";
+  const wsBase = go2rtcBase.replace(/^http/, "ws");
+
+  const vsScript = document.createElement("script");
+  vsScript.type = "module";
+  vsScript.src = `${go2rtcBase}/video-stream.js`;
+  document.head.appendChild(vsScript);
 
   let hd = true;
   const CAMS = [
@@ -26,18 +32,24 @@
       return `
         <article class="cam-card">
           <div class="cam-frame-wrap">
-            <iframe src="${go2rtcBase}/stream.html?src=${src}&mode=webrtc,mse,hls,mjpeg" allow="autoplay; fullscreen" loading="lazy"></iframe>
+            <video-stream id="vs-${c.id}" mode="webrtc,mse,hls,mjpeg"></video-stream>
           </div>
           <div class="cam-bar">
             <div>
               <div class="cam-title">${c.label}</div>
-              <div class="cam-meta">${c.sub} (${hd ? "1080p Main" : "Substream"})</div>
+              <div class="cam-meta">${c.sub} (${hd ? "1080N Main" : "Substream"})</div>
             </div>
             <a class="action-pill" href="${go2rtcBase}/api/frame.jpeg?src=${src}" target="_blank" rel="noopener" style="text-decoration:none;">Snapshot</a>
           </div>
         </article>
       `;
     }).join("");
+
+    CAMS.forEach((c) => {
+      const src = hd ? `${c.id}_hd` : c.id;
+      const el = document.getElementById(`vs-${c.id}`);
+      if (el) el.src = `${wsBase}/api/ws?src=${src}`;
+    });
   }
 
   const hdBtn = document.getElementById("quality-toggle");

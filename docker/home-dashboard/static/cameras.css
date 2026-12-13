@@ -75,7 +75,9 @@ h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-siz
   -webkit-backdrop-filter: blur(22px) saturate(150%);
 }
 .cam-frame-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
-.cam-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+.cam-frame-wrap iframe,
+.cam-frame-wrap video-stream,
+.cam-frame-wrap video { width: 100%; height: 100%; border: 0; display: block; object-fit: fill; }
 .cam-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; }
 .cam-title { font-size: 15px; font-weight: 600; }
 .cam-meta { font-size: 12px; color: var(--muted); }
