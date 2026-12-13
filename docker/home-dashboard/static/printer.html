@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Kobra 2 Neo</title>
+  <link rel="stylesheet" href="/printer.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="title-block">
+        <a class="back-link" href="http://home.pi.local" id="home-back">Home</a>
+        <div class="title-row">
+          <h1>Kobra 2 Neo</h1>
+          <span class="status-pill" id="printer-state">Connecting...</span>
+        </div>
+        <p class="subtitle" id="printer-sub">Anycubic Marlin &middot; USB Serial</p>
+      </div>
+
+      <div class="controls">
+        <a class="action-pill" id="classic-link" href="http://192.168.10.100:5006" target="_blank" rel="noopener">OctoPrint Admin</a>
+        <button class="circle-btn" id="theme-toggle" type="button" title="Appearance" aria-label="Toggle appearance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="grid-two">
+      <!-- Active Print / Job Card -->
+      <article class="glass-panel card">
+        <div class="card-head">
+          <h2>Print Job</h2>
+          <span class="muted-meta" id="job-pct">Idle</span>
+        </div>
+        <div class="job-name" id="job-file">No active print</div>
+        <div class="progress-track"><div class="progress-fill" id="job-bar" style="width:0%"></div></div>
+        <div class="job-times">
+          <span id="job-elapsed">Elapsed: —</span>
+          <span id="job-left">Remaining: —</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="primary-pill" id="btn-pause" disabled>Pause</button>
+          <button type="button" class="action-pill" id="btn-cancel" disabled>Cancel</button>
+          <button type="button" class="action-pill hidden" id="btn-connect">Connect USB</button>
+        </div>
+      </article>
+
+      <!-- Thermals Card -->
+      <article class="glass-panel card">
+        <div class="card-head">
+          <h2>Thermals</h2>
+          <div class="preset-row">
+            <button type="button" class="mini-pill" data-temp="200,60">PLA 200/60</button>
+            <button type="button" class="mini-pill" data-temp="235,70">PETG 235/70</button>
+            <button type="button" class="mini-pill" data-temp="0,0">Cooldown</button>
+          </div>
+        </div>
+        <div class="thermal-grid">
+          <div class="thermal-box">
+            <span class="thermal-label">Nozzle</span>
+            <div class="thermal-val" id="nozzle-temp">— °C</div>
+            <div class="thermal-input-row">
+              <input type="number" id="nozzle-target" min="0" max="260" placeholder="Target °C" />
+              <button type="button" class="mini-pill" id="set-nozzle">Set</button>
+            </div>
+          </div>
+          <div class="thermal-box">
+            <span class="thermal-label">Heated Bed</span>
+            <div class="thermal-val" id="bed-temp">— °C</div>
+            <div class="thermal-input-row">
+              <input type="number" id="bed-target" min="0" max="110" placeholder="Target °C" />
+              <button type="button" class="mini-pill" id="set-bed">Set</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid-two" style="margin-top:16px;">
+      <!-- Motion & Extrusion -->
+      <article class="glass-panel card">
+        <div class="card-head">
+          <h2>Motion &amp; Extruder</h2>
+          <div class="step-pills" id="step-pills">
+            <button type="button" class="mini-pill" data-step="0.1">0.1</button>
+            <button type="button" class="mini-pill" data-step="1">1</button>
+            <button type="button" class="mini-pill active" data-step="10">10</button>
+            <button type="button" class="mini-pill" data-step="50">50 mm</button>
+          </div>
+        </div>
+        <div class="jog-layout">
+          <div class="dpad">
+            <span></span><button type="button" class="jog-btn" data-jog="y,1">Y+</button><span></span>
+            <button type="button" class="jog-btn" data-jog="x,-1">X&minus;</button>
+            <button type="button" class="jog-btn home-btn" id="btn-home">Home</button>
+            <button type="button" class="jog-btn" data-jog="x,1">X+</button>
+            <span></span><button type="button" class="jog-btn" data-jog="y,-1">Y&minus;</button><span></span>
+          </div>
+          <div class="z-col">
+            <button type="button" class="jog-btn" data-jog="z,1">Z+</button>
+            <button type="button" class="jog-btn" data-jog="z,-1">Z&minus;</button>
+          </div>
+          <div class="ext-col">
+            <button type="button" class="action-pill" id="btn-extrude">Extrude 10mm</button>
+            <button type="button" class="action-pill" id="btn-retract">Retract 10mm</button>
+            <button type="button" class="action-pill" id="btn-motors">Motors Off</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- G-Code Files -->
+      <article class="glass-panel card">
+        <div class="card-head">
+          <h2>Files (Local &amp; SD)</h2>
+          <label class="primary-pill upload-label">
+            Upload G-Code
+            <input type="file" id="gcode-upload" accept=".gcode,.gco,.g" hidden />
+          </label>
+        </div>
+        <div class="files-list" id="files-list">
+          <div class="empty-files">Loading files...</div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/printer.js" defer></script>
+</body>
+</html>

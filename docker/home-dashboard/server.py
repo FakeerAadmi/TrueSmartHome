@@ -27,6 +27,8 @@ DATA_DIR = os.environ.get("DATA_DIR", "/data")
 CONFIG_PATH = os.path.join(DATA_DIR, "ha_config.json")
 ZIM_DIR = os.environ.get("ZIM_DIR", "/zims")
 DEFAULT_HA_URL = os.environ.get("HA_URL", "http://192.168.10.100:8123")
+OCTO_URL = os.environ.get("OCTO_URL", "http://octoprint:80")
+OCTO_KEY = os.environ.get("OCTO_KEY", "V2VkDOIul0FD5VvP7R2zB0mjLo7sMunwpqPoktwsoMg")
 
 SERVICES = [
     {"id": "wiki", "name": "Wikipedia & Knowledge", "sub": "wiki.home.pi.local", "url": "http://wiki.home.pi.local", "probe": "http://kiwix:8080/", "category": "offline"},
@@ -292,6 +294,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self.send_json(400, {"error": str(e)})
 
+        if path.startswith("/api/octo/"):
+            return self.proxy_octo("GET")
+
         if path.startswith("/api/almanac/"):
             from urllib.parse import parse_qs
             qs = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
@@ -476,7 +481,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # Serve static files
         host_hdr = (self.headers.get("Host") or "").lower()
-        default_doc = "map.html" if host_hdr.startswith("map.") else ("vault.html" if host_hdr.startswith("vault.") else "index.html")
+        default_doc = (
+            "map.html" if host_hdr.startswith("map.")
+            else "vault.html" if host_hdr.startswith("vault.")
+            else "printer.html" if (host_hdr.startswith("print.") or host_hdr.startswith("octoprint."))
+            else "index.html"
+        )
         rel = default_doc if path == "/" else path.lstrip("/")
         full = os.path.realpath(os.path.join(STATIC_DIR, rel))
         if not full.startswith(os.path.realpath(STATIC_DIR)) or not os.path.isfile(full):
@@ -492,8 +502,38 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def proxy_octo(self, method):
+        target_path = self.path[len("/api/octo"):]
+        url = f"{OCTO_URL}/api{target_path}"
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length) if length > 0 else None
+        headers = {"X-Api-Key": OCTO_KEY}
+        if self.headers.get("Content-Type"):
+            headers["Content-Type"] = self.headers["Content-Type"]
+        req = urllib.request.Request(url, data=raw, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                body = r.read()
+                self.send_response(r.status)
+                self.send_header("Content-Type", r.headers.get("Content-Type", "application/json"))
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+        except urllib.error.HTTPError as e:
+            body = e.read()
+            self.send_response(e.code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        except Exception as e:
+            self.send_json(502, {"error": str(e)})
+
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+
+        if path.startswith("/api/octo/"):
+            return self.proxy_octo("POST")
 
         if path == "/api/vault/profiles":
             try:
@@ -560,6 +600,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         path = self.path.split("?", 1)[0]
+        if path.startswith("/api/octo/"):
+            return self.proxy_octo("DELETE")
         if path.startswith("/api/vault/items/"):
             tok = self.headers.get("X-Vault-Token", "")
             try:
