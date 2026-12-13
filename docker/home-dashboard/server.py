@@ -15,6 +15,7 @@ import urllib.request
 import alistair
 import offline_dbs
 import theme_proxy
+import vault_store
 
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("application/javascript", ".js")
@@ -39,6 +40,7 @@ SERVICES = [
     {"id": "jokes", "name": "Jokes & Riddles", "sub": "home.pi.local/almanac", "url": "/almanac.html#jokes", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
     {"id": "facts", "name": "Did You Know", "sub": "home.pi.local/almanac", "url": "/almanac.html#facts", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
     {"id": "map", "name": "Offline Map", "sub": "map.home.pi.local", "url": "http://map.home.pi.local", "probe": "http://127.0.0.1:3000/map.html", "category": "offline"},
+    {"id": "vault", "name": "Family Vault", "sub": "vault.home.pi.local", "url": "http://vault.home.pi.local", "probe": "http://127.0.0.1:3000/vault.html", "category": "offline"},
     {"id": "photos", "name": "Noodle Gallery", "sub": "photos.home.pi.local", "url": "http://photos.home.pi.local", "probe": "http://gallery-server:2283/api/server/ping", "category": "media"},
     {"id": "music", "name": "Navidrome Music", "sub": "music.home.pi.local", "url": "http://music.home.pi.local", "probe": "http://192.168.10.100:4533/ping", "category": "media"},
     {"id": "ha", "name": "Home Assistant", "sub": "ha.home.pi.local", "url": "http://ha.home.pi.local", "probe": "http://192.168.10.100:8123/", "category": "infra"},
@@ -262,8 +264,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         conn.close()
                         if row and row[0]:
                             blob = row[0]
+                            ctype = "image/jpeg" if blob[:2] == b"\xff\xd8" else "image/png"
                             self.send_response(200)
-                            self.send_header("Content-Type", "image/png")
+                            self.send_header("Content-Type", ctype)
                             self.send_header("Content-Length", str(len(blob)))
                             self.send_header("Cache-Control", "public, max-age=86400")
                             self.end_headers()
@@ -274,6 +277,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
             return
+
+        if path == "/api/vault/profiles":
+            return self.send_json(200, {"profiles": vault_store.list_profiles(DATA_DIR)})
+
+        if path == "/api/vault/items":
+            tok = self.headers.get("X-Vault-Token", "")
+            try:
+                return self.send_json(200, {"items": vault_store.list_items(DATA_DIR, tok)})
+            except PermissionError as e:
+                return self.send_json(401, {"error": str(e)})
+            except Exception as e:
+                return self.send_json(400, {"error": str(e)})
 
         if path.startswith("/api/almanac/"):
             from urllib.parse import parse_qs
@@ -332,6 +347,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "jokes": "jokes riddles humour humor puns",
                 "facts": "did you know trivia facts science psychology",
                 "map": "map atlas nashik maharashtra india offline navigation",
+                "vault": "password manager vault logins credentials security",
                 "tools": "it-tools converters encoders utilities",
                 "chef": "cyberchef decode crypto hash",
                 "ha": "home assistant automation smart home",
@@ -457,7 +473,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # Serve static files
         host_hdr = (self.headers.get("Host") or "").lower()
-        default_doc = "map.html" if host_hdr.startswith("map.") else "index.html"
+        default_doc = "map.html" if host_hdr.startswith("map.") else ("vault.html" if host_hdr.startswith("vault.") else "index.html")
         rel = default_doc if path == "/" else path.lstrip("/")
         full = os.path.realpath(os.path.join(STATIC_DIR, rel))
         if not full.startswith(os.path.realpath(STATIC_DIR)) or not os.path.isfile(full):
@@ -475,6 +491,34 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+
+        if path == "/api/vault/profiles":
+            try:
+                body = self.read_json_body()
+                return self.send_json(200, vault_store.create_profile(DATA_DIR, body.get("name", ""), body.get("pin", "")))
+            except Exception as e:
+                return self.send_json(400, {"error": str(e)})
+
+        if path == "/api/vault/unlock":
+            try:
+                body = self.read_json_body()
+                return self.send_json(200, vault_store.unlock_profile(DATA_DIR, int(body.get("profile_id", 0)), body.get("pin", "")))
+            except Exception as e:
+                return self.send_json(401, {"error": str(e)})
+
+        if path == "/api/vault/lock":
+            vault_store.lock_session(self.headers.get("X-Vault-Token", ""))
+            return self.send_json(200, {"ok": True})
+
+        if path == "/api/vault/items":
+            tok = self.headers.get("X-Vault-Token", "")
+            try:
+                body = self.read_json_body()
+                return self.send_json(200, vault_store.upsert_item(DATA_DIR, tok, body))
+            except PermissionError as e:
+                return self.send_json(401, {"error": str(e)})
+            except Exception as e:
+                return self.send_json(400, {"error": str(e)})
 
         if path == "/api/alistair/event":
             try:
@@ -509,6 +553,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
             code, res = ha_request("POST", f"/api/services/{domain}/{service}", body)
             return self.send_json(code, res if isinstance(res, dict) else {"result": res})
 
+        return self.send_json(404, {"error": "Not found"})
+
+    def do_DELETE(self):
+        path = self.path.split("?", 1)[0]
+        if path.startswith("/api/vault/items/"):
+            tok = self.headers.get("X-Vault-Token", "")
+            try:
+                item_id = int(path[len("/api/vault/items/"):])
+                return self.send_json(200, vault_store.delete_item(DATA_DIR, tok, item_id))
+            except PermissionError as e:
+                return self.send_json(401, {"error": str(e)})
+            except Exception as e:
+                return self.send_json(400, {"error": str(e)})
         return self.send_json(404, {"error": "Not found"})
 
 

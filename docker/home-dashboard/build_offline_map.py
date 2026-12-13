@@ -58,14 +58,16 @@ def collect_plan():
 
 def download_tile(item):
     z, x, y = item
-    sub = ("a", "b", "c")[(x + y) % 3]
-    url = f"https://{sub}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"
+    url = f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=10) as r:
-            return z, x, y, r.read()
+            data = r.read()
+            if len(data) > 400 and (data[:2] == b"\xff\xd8" or data[:4] == b"\x89PNG"):
+                return z, x, y, data
     except Exception:
-        return z, x, y, None
+        pass
+    return z, x, y, None
 
 
 def main():

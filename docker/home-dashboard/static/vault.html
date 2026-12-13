@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Family Vault</title>
+  <link rel="stylesheet" href="/vault.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="title-block">
+        <a class="back-link" href="/" id="home-back">Home</a>
+        <h1>Vault</h1>
+        <p class="subtitle" id="vault-subtitle">Select a profile to unlock</p>
+      </div>
+
+      <div class="controls">
+        <form class="spotlight hidden" id="vault-search-form" role="search">
+          <svg class="spotlight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input id="vault-search" type="search" placeholder="Search logins..." autocomplete="off" />
+        </form>
+
+        <button class="action-pill hidden" id="add-item-btn" type="button">Add Login</button>
+        <button class="action-pill hidden" id="lock-btn" type="button">Lock</button>
+
+        <button class="circle-btn" id="theme-toggle" type="button" title="Appearance" aria-label="Toggle appearance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Lock / Profile Selection View -->
+    <section class="glass-panel lock-card" id="lock-view">
+      <div class="profile-pills" id="profile-pills"></div>
+
+      <form id="unlock-form" class="vault-form hidden">
+        <p class="form-label" id="unlock-label">Enter PIN or passphrase</p>
+        <input id="unlock-pin" type="password" placeholder="PIN or passphrase" autocomplete="current-password" required />
+        <p class="form-err hidden" id="unlock-err"></p>
+        <button type="submit" class="primary-pill">Unlock Vault</button>
+      </form>
+
+      <form id="create-form" class="vault-form hidden">
+        <p class="form-label">Create a new profile</p>
+        <input id="new-name" type="text" placeholder="Name (e.g. Shreyas, Varsha, Shravani)" required />
+        <input id="new-pin" type="password" placeholder="Choose a PIN or passphrase (4+ chars)" minlength="4" required />
+        <p class="form-err hidden" id="create-err"></p>
+        <button type="submit" class="primary-pill">Create Profile</button>
+      </form>
+    </section>
+
+    <!-- Unlocked Vault View -->
+    <section id="unlocked-view" class="hidden">
+      <div class="cat-bar" id="cat-bar"></div>
+      <section class="glass-panel items-grid" id="items-grid"></section>
+    </section>
+  </main>
+
+  <dialog id="item-modal" class="vault-modal">
+    <form method="dialog" id="item-form" class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">Add Login</h2>
+        <button type="button" class="close-btn" id="modal-close">&times;</button>
+      </div>
+      <input type="hidden" id="item-id" />
+      <label class="field"><span>Site or App</span><input id="item-title" type="text" placeholder="e.g. HDFC Bank, Netflix, Wi-Fi" required /></label>
+      <label class="field"><span>Username / Email</span><input id="item-user" type="text" placeholder="username or email" /></label>
+      <label class="field">
+        <span>Password</span>
+        <div class="pw-row">
+          <input id="item-pass" type="text" placeholder="password" required />
+          <button type="button" class="action-pill" id="gen-pw-btn">Generate</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>Category</span>
+        <select id="item-cat">
+          <option value="Banking">Banking</option>
+          <option value="Social">Social</option>
+          <option value="Work">Work</option>
+          <option value="Wi-Fi & Home">Wi-Fi &amp; Home</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <label class="field"><span>URL (optional)</span><input id="item-url" type="text" placeholder="https://..." /></label>
+      <label class="field"><span>Notes (optional)</span><textarea id="item-notes" rows="2" placeholder="Recovery codes, PINs, etc."></textarea></label>
+      <div class="modal-actions">
+        <button type="button" class="action-pill" id="modal-cancel">Cancel</button>
+        <button type="submit" class="primary-pill">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/vault.js" defer></script>
+</body>
+</html>
