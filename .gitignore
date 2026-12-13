@@ -21,4 +21,5 @@ docker/vivi-music/node_modules
 docker/vivi-music/dist/
 docker/vivi-music/dist-server/
 docker/home-dashboard/data/*.db
+docker/home-dashboard/data/*.mbtiles
 docker/home-dashboard/static/bird_imgs/

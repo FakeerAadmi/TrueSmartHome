@@ -38,6 +38,7 @@ SERVICES = [
     {"id": "movies", "name": "Movie Database", "sub": "home.pi.local/almanac", "url": "/almanac.html#movies", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
     {"id": "jokes", "name": "Jokes & Riddles", "sub": "home.pi.local/almanac", "url": "/almanac.html#jokes", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
     {"id": "facts", "name": "Did You Know", "sub": "home.pi.local/almanac", "url": "/almanac.html#facts", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
+    {"id": "map", "name": "Offline Map", "sub": "map.home.pi.local", "url": "http://map.home.pi.local", "probe": "http://127.0.0.1:3000/map.html", "category": "offline"},
     {"id": "photos", "name": "Noodle Gallery", "sub": "photos.home.pi.local", "url": "http://photos.home.pi.local", "probe": "http://gallery-server:2283/api/server/ping", "category": "media"},
     {"id": "music", "name": "Navidrome Music", "sub": "music.home.pi.local", "url": "http://music.home.pi.local", "probe": "http://192.168.10.100:4533/ping", "category": "media"},
     {"id": "ha", "name": "Home Assistant", "sub": "ha.home.pi.local", "url": "http://ha.home.pi.local", "probe": "http://192.168.10.100:8123/", "category": "infra"},
@@ -248,6 +249,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/health":
             return self.send_json(200, {"ok": True})
 
+        if path.startswith("/api/map/tiles/") and path.endswith(".png"):
+            import sqlite3
+            parts = path[len("/api/map/tiles/"): -4].split("/")
+            if len(parts) == 3:
+                try:
+                    z, x, y = int(parts[0]), int(parts[1]), int(parts[2])
+                    mbtiles = os.path.join(DATA_DIR, "offline_map.mbtiles")
+                    if os.path.isfile(mbtiles):
+                        conn = sqlite3.connect(mbtiles)
+                        row = conn.execute("SELECT data FROM tiles WHERE z=? AND x=? AND y=?", (z, x, y)).fetchone()
+                        conn.close()
+                        if row and row[0]:
+                            blob = row[0]
+                            self.send_response(200)
+                            self.send_header("Content-Type", "image/png")
+                            self.send_header("Content-Length", str(len(blob)))
+                            self.send_header("Cache-Control", "public, max-age=86400")
+                            self.end_headers()
+                            self.wfile.write(blob)
+                            return
+                except Exception:
+                    pass
+            self.send_response(404)
+            self.end_headers()
+            return
+
         if path.startswith("/api/almanac/"):
             from urllib.parse import parse_qs
             qs = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
@@ -264,7 +291,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 except ValueError:
                     offset = 0
                 return self.send_json(200, offline_dbs.query_movies(
-                    DATA_DIR, q=arg("q"), genre=arg("genre"), sort=arg("sort", "rating"), offset=offset,
+                    DATA_DIR, q=arg("q"), genre=arg("genre"), decade=arg("decade"), sort=arg("sort", "rating"), offset=offset,
                 ))
             if ep == "jokes":
                 return self.send_json(200, offline_dbs.query_jokes(
@@ -304,6 +331,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "movies": "movie film cinema imdb rating cast director",
                 "jokes": "jokes riddles humour humor puns",
                 "facts": "did you know trivia facts science psychology",
+                "map": "map atlas nashik maharashtra india offline navigation",
                 "tools": "it-tools converters encoders utilities",
                 "chef": "cyberchef decode crypto hash",
                 "ha": "home assistant automation smart home",
@@ -428,10 +456,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self.send_json(200, {"entities": filtered})
 
         # Serve static files
-        rel = "index.html" if path == "/" else path.lstrip("/")
+        host_hdr = (self.headers.get("Host") or "").lower()
+        default_doc = "map.html" if host_hdr.startswith("map.") else "index.html"
+        rel = default_doc if path == "/" else path.lstrip("/")
         full = os.path.realpath(os.path.join(STATIC_DIR, rel))
         if not full.startswith(os.path.realpath(STATIC_DIR)) or not os.path.isfile(full):
-            full = os.path.join(STATIC_DIR, "index.html")
+            full = os.path.join(STATIC_DIR, default_doc)
         ctype, _ = mimetypes.guess_type(full)
         with open(full, "rb") as f:
             data = f.read()

@@ -21,8 +21,8 @@ def query_birds(data_dir, q="", region="", size="", habitat="", color="", limit=
         clauses, params = [], []
         if q:
             like = f"%{q}%"
-            clauses.append("(common_name LIKE ? OR scientific_name LIKE ? OR field_marks LIKE ? OR call_desc LIKE ? OR family LIKE ?)")
-            params.extend([like, like, like, like, like])
+            clauses.append("(common_name LIKE ? OR scientific_name LIKE ? OR marathi_name LIKE ? OR hindi_name LIKE ? OR field_marks LIKE ? OR call_desc LIKE ? OR family LIKE ?)")
+            params.extend([like, like, like, like, like, like, like])
         if region and region != "All":
             clauses.append("region LIKE ?")
             params.append(f"%{region}%")
@@ -47,7 +47,7 @@ def query_birds(data_dir, q="", region="", size="", habitat="", color="", limit=
         conn.close()
 
 
-def query_movies(data_dir, q="", genre="", sort="rating", limit=48, offset=0):
+def query_movies(data_dir, q="", genre="", decade="", sort="rating", limit=48, offset=0):
     conn = _connect(data_dir)
     if not conn:
         return {"items": [], "total": 0}
@@ -60,6 +60,16 @@ def query_movies(data_dir, q="", genre="", sort="rating", limit=48, offset=0):
         if genre and genre != "All":
             clauses.append("genre LIKE ?")
             params.append(f"%{genre}%")
+        if decade and decade != "All":
+            if decade == "classic":
+                clauses.append("year BETWEEN 1950 AND 1979")
+            else:
+                try:
+                    start_yr = int(decade)
+                    clauses.append("year BETWEEN ? AND ?")
+                    params.extend([start_yr, start_yr + 9])
+                except ValueError:
+                    pass
 
         where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
         order = "CASE WHEN rating IS NULL THEN 1 ELSE 0 END, rating DESC, year DESC"

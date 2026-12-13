@@ -415,3 +415,68 @@ h1 {
   background: rgba(255, 255, 255, 0.04);
   margin-bottom: 4px;
 }
+
+.bird-card {
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.bird-card:hover {
+  background: var(--glass-hover);
+}
+.bird-i18n {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+dialog.bird-modal {
+  margin: auto;
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  background: var(--bg);
+  color: var(--text);
+  max-width: 560px;
+  width: calc(100vw - 28px);
+  padding: 0;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+dialog.bird-modal::backdrop {
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.bird-modal-card {
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bird-modal-hero {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.bird-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bird-modal-head h2 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+.bird-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  background: var(--glass);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}

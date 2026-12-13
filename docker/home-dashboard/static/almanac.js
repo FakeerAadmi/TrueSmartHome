@@ -17,6 +17,7 @@
     birdColor: "All",
     birdHabitat: "All",
     movieGenre: "All",
+    movieDecade: "All",
     movieSort: "rating",
     movieOffset: 0,
     jokeKind: "all",
@@ -91,10 +92,14 @@
       filterRow.appendChild(makeSelect([["All", "All habitats"], ["Garden & Urban", "Garden & Urban"], ["Wetland & Water", "Wetland & Water"], ["Forest & Woodland", "Forest & Woodland"], ["Grassland & Open", "Grassland & Open"], ["Raptor & Sky", "Raptor & Sky"]], state.birdHabitat, (v) => { state.birdHabitat = v; fetchData(); }));
     } else if (activeTab === "movies") {
       filterRow.appendChild(makeSelect([
-        ["All", "All genres"], ["Bollywood", "Bollywood"], ["Drama", "Drama"], ["Comedy", "Comedy"], ["Action", "Action"],
+        ["All", "All genres"], ["Bollywood", "Bollywood (All)"], ["Bollywood Series", "Bollywood Series"], ["Drama", "Drama"], ["Comedy", "Comedy"], ["Action", "Action"],
         ["Thriller", "Thriller"], ["Horror", "Horror"], ["Science Fiction", "Sci-Fi"],
         ["Animation", "Animation"], ["Adventure", "Adventure"], ["Documentary", "Documentary"],
       ], state.movieGenre, (v) => { state.movieGenre = v; state.movieOffset = 0; fetchData(); }));
+      filterRow.appendChild(makeSelect([
+        ["All", "All decades"], ["2020", "2020s"], ["2010", "2010s"], ["2000", "2000s"],
+        ["1990", "1990s"], ["1980", "1980s"], ["classic", "1950s–1970s"],
+      ], state.movieDecade, (v) => { state.movieDecade = v; state.movieOffset = 0; fetchData(); }));
       filterRow.appendChild(makeSelect([
         ["rating", "Top rated"], ["year", "Newest first"], ["title", "Title A–Z"],
       ], state.movieSort, (v) => { state.movieSort = v; state.movieOffset = 0; fetchData(); }));
@@ -134,7 +139,7 @@
       const p = new URLSearchParams({ q: state.q, region: state.birdRegion, size: state.birdSize, color: state.birdColor, habitat: state.birdHabitat });
       url = `/api/almanac/birds?${p}`;
     } else if (activeTab === "movies") {
-      const p = new URLSearchParams({ q: state.q, genre: state.movieGenre, sort: state.movieSort, offset: String(state.movieOffset) });
+      const p = new URLSearchParams({ q: state.q, genre: state.movieGenre, decade: state.movieDecade, sort: state.movieSort, offset: String(state.movieOffset) });
       url = `/api/almanac/movies?${p}`;
     } else if (activeTab === "jokes") {
       const p = new URLSearchParams({ q: state.q, kind: state.jokeKind, category: state.jokeCat, random: randomOne ? "1" : "0" });
@@ -172,28 +177,58 @@
     }
   }
 
+  function openBirdModal(b) {
+    const dlg = document.getElementById("bird-modal");
+    const card = document.getElementById("bird-modal-card");
+    const names = [b.marathi_name && `मराठी: ${b.marathi_name}`, b.hindi_name && `हिन्दी: ${b.hindi_name}`].filter(Boolean).join("  ·  ");
+    card.innerHTML = `
+      ${b.image_url ? `<img class="bird-modal-hero" src="${esc(b.image_url)}" alt="${esc(b.common_name)}" />` : ""}
+      <div class="bird-modal-head">
+        <div>
+          <h2>${esc(b.common_name)}</h2>
+          <div class="card-sub">${esc(b.scientific_name)} &middot; ${esc(b.family)}</div>
+        </div>
+        <button type="button" class="bird-close-btn" id="bird-close-btn" aria-label="Close">&times;</button>
+      </div>
+      ${names ? `<div class="bird-i18n">${esc(names)}</div>` : ""}
+      <p class="card-body">${esc(b.field_marks)}</p>
+      <p class="card-sub" style="font-style:normal;"><strong>Call:</strong> ${esc(b.call_desc)}</p>
+      <div class="tag-row">
+        <span class="tag">${esc(b.region)}</span>
+        <span class="tag">${esc(b.size)}</span>
+        <span class="tag">${esc(b.habitat)}</span>
+        <span class="tag">${esc(b.beak)}</span>
+        <span class="tag">${esc(b.conservation)}</span>
+      </div>
+    `;
+    document.getElementById("bird-close-btn").addEventListener("click", () => dlg.close());
+    dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+    dlg.showModal();
+  }
+
   function renderBirds(items) {
     if (!items.length) {
       grid.innerHTML = `<div class="empty-cell">No birds matched those field marks.</div>`;
       return;
     }
-    grid.innerHTML = items.map((b) => `
-      <article class="card">
+    grid.innerHTML = items.map((b, idx) => `
+      <article class="card bird-card" data-bird-idx="${idx}" tabindex="0" role="button">
         ${b.image_url ? `<img class="bird-thumb" src="${esc(b.image_url)}" alt="${esc(b.common_name)}" loading="lazy" />` : ""}
         <div class="card-top">
           <span class="card-title">${esc(b.common_name)}</span>
-          <span class="card-meta">${esc(b.size)} &middot; ${esc(b.region)}</span>
         </div>
-        <div class="card-sub">${esc(b.scientific_name)} (${esc(b.family)})</div>
-        <p class="card-body">${esc(b.field_marks)}</p>
-        <p class="card-sub" style="font-style:normal;">Call: ${esc(b.call_desc)}</p>
-        <div class="tag-row">
-          <span class="tag">${esc(b.habitat)}</span>
-          <span class="tag">${esc(b.beak)}</span>
-          <span class="tag">${esc(b.conservation)}</span>
+        <div class="bird-i18n">
+          ${b.marathi_name ? `<div>${esc(b.marathi_name)} <span style="opacity:0.6;">(MR)</span></div>` : ""}
+          ${b.hindi_name ? `<div>${esc(b.hindi_name)} <span style="opacity:0.6;">(HI)</span></div>` : ""}
         </div>
       </article>
     `).join("");
+
+    grid.querySelectorAll(".bird-card").forEach((el) => {
+      const open = () => openBirdModal(items[Number(el.dataset.birdIdx)]);
+      el.addEventListener("click", open);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    });
   }
 
   function renderMovies(items) {

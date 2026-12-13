@@ -8,6 +8,7 @@ import os
 import re
 import sqlite3
 
+from bird_names_i18n import BIRD_I18N
 from bollywood_seed import BOLLYWOOD_MOVIES
 from facts_seed import FACTS
 
@@ -225,7 +226,9 @@ def main():
             call_desc TEXT NOT NULL,
             field_marks TEXT NOT NULL,
             conservation TEXT NOT NULL,
-            image_url TEXT NOT NULL DEFAULT ''
+            image_url TEXT NOT NULL DEFAULT '',
+            marathi_name TEXT NOT NULL DEFAULT '',
+            hindi_name TEXT NOT NULL DEFAULT ''
         );
 
         CREATE TABLE movies (
@@ -269,9 +272,13 @@ def main():
     """)
 
     # 1. Birds
+    bird_rows = []
+    for row in BIRDS:
+        mr, hi = BIRD_I18N.get(row[0], ("", ""))
+        bird_rows.append((*row, mr, hi))
     cur.executemany(
-        "INSERT INTO birds (common_name, scientific_name, family, region, size, colors, habitat, beak, call_desc, field_marks, conservation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        BIRDS,
+        "INSERT INTO birds (common_name, scientific_name, family, region, size, colors, habitat, beak, call_desc, field_marks, conservation, marathi_name, hindi_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        bird_rows,
     )
 
     # 2. Movies (merge Vega + Wikipedia 2000s/2010s/2020s + Bollywood)

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Offline Atlas</title>
+  <link rel="stylesheet" href="/vendor/leaflet.css" />
+  <link rel="stylesheet" href="/map.css" />
+</head>
+<body>
+  <div id="map" aria-label="Offline interactive map"></div>
+
+  <header class="map-hud">
+    <div class="hud-bar">
+      <a class="hud-home" href="http://home.pi.local">Home</a>
+
+      <div class="hud-search-wrap">
+        <svg class="hud-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input id="place-search" type="search" placeholder="Search Nashik, Maharashtra, India..." autocomplete="off" />
+        <div class="hud-dropdown hidden" id="place-dropdown"></div>
+      </div>
+
+      <div class="hud-pills" role="group" aria-label="Quick regions">
+        <button type="button" class="hud-pill active" data-jump="nashik">Nashik</button>
+        <button type="button" class="hud-pill" data-jump="maharashtra">Maharashtra</button>
+        <button type="button" class="hud-pill" data-jump="india">India</button>
+        <button type="button" class="hud-pill" data-jump="world">World</button>
+      </div>
+
+      <button class="hud-circle" id="theme-toggle" type="button" title="Toggle dark/light map" aria-label="Toggle appearance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="zoom-hud" aria-label="Map zoom controls">
+    <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+    <span class="zoom-sep"></span>
+    <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+  </div>
+
+  <div class="coord-pill" id="coord-pill">Nashik &middot; 19.9975, 73.7898</div>
+
+  <script src="/vendor/leaflet.js"></script>
+  <script src="/map.js" defer></script>
+</body>
+</html>
