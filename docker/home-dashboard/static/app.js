@@ -15,7 +15,7 @@ const PRIMARY_APPS = {
   vault: { name: "Family Vault", desc: "Encrypted multi-user passwords" },
 };
 
-const FOOTER_IDS = ["ha", "docs", "dns", "status", "metrics", "docker"];
+const FOOTER_IDS = ["ha", "print", "docs", "dns", "status", "metrics", "docker"];
 
 const ICONS = {
   wiki: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,

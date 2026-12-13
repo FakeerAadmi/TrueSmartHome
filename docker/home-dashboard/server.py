@@ -41,6 +41,7 @@ SERVICES = [
     {"id": "facts", "name": "Did You Know", "sub": "home.pi.local/almanac", "url": "/almanac.html#facts", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
     {"id": "map", "name": "Offline Map", "sub": "map.home.pi.local", "url": "http://map.home.pi.local", "probe": "http://127.0.0.1:3000/map.html", "category": "offline"},
     {"id": "vault", "name": "Family Vault", "sub": "vault.home.pi.local", "url": "http://vault.home.pi.local", "probe": "http://127.0.0.1:3000/vault.html", "category": "offline"},
+    {"id": "print", "name": "3D Printer", "sub": "print.home.pi.local", "url": "http://print.home.pi.local", "probe": "http://octoprint:80/", "category": "infra"},
     {"id": "photos", "name": "Noodle Gallery", "sub": "photos.home.pi.local", "url": "http://photos.home.pi.local", "probe": "http://gallery-server:2283/api/server/ping", "category": "media"},
     {"id": "music", "name": "Navidrome Music", "sub": "music.home.pi.local", "url": "http://music.home.pi.local", "probe": "http://192.168.10.100:4533/ping", "category": "media"},
     {"id": "ha", "name": "Home Assistant", "sub": "ha.home.pi.local", "url": "http://ha.home.pi.local", "probe": "http://192.168.10.100:8123/", "category": "infra"},
@@ -61,6 +62,7 @@ TAILSCALE_PORTS = {
     "photos": 2284,
     "music": 4533,
     "ha": 8123,
+    "print": 5006,
     "docker": 9000,
     "dns": 3006,
 }
@@ -348,6 +350,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "facts": "did you know trivia facts science psychology",
                 "map": "map atlas nashik maharashtra india offline navigation",
                 "vault": "password manager vault logins credentials security",
+                "print": "3d printer anycubic kobra neo octoprint print",
                 "tools": "it-tools converters encoders utilities",
                 "chef": "cyberchef decode crypto hash",
                 "ha": "home assistant automation smart home",
