@@ -25,6 +25,21 @@
   };
 
   let loadedMovies = [];
+  let loadedFacts = [];
+  let factIdx = 0;
+
+  const FACT_SUBJECTS = [
+    "All",
+    "Psychology & Mind",
+    "Space & Physics",
+    "Nature & Biology",
+    "Tech & Computing",
+    "History & Culture",
+    "India & Geography",
+    "Human Body & Medicine",
+    "Art, Music & Language",
+    "Everyday Science",
+  ];
 
   // Theme sync
   const savedTheme = localStorage.getItem("pi_theme") || "dark";
@@ -95,17 +110,19 @@
       rndBtn.addEventListener("click", () => fetchData(true));
       filterRow.appendChild(rndBtn);
     } else if (activeTab === "facts") {
-      filterRow.appendChild(makeSelect([
-        ["All", "All topics"], ["Psychology & Mind", "Psychology & Mind"], ["Space & Physics", "Space & Physics"],
-        ["Nature & Biology", "Nature & Biology"], ["Tech & Computing", "Tech & Computing"],
-        ["History & Culture", "History & Culture"], ["India & Geography", "India & Geography"],
-      ], state.factCat, (v) => { state.factCat = v; fetchData(); }));
-      const rndBtn = document.createElement("button");
-      rndBtn.type = "button";
-      rndBtn.className = "action-pill";
-      rndBtn.textContent = "Random fact";
-      rndBtn.addEventListener("click", () => fetchData(true));
-      filterRow.appendChild(rndBtn);
+      FACT_SUBJECTS.forEach((subj) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = `tab-pill ${state.factCat === subj ? "active" : ""}`;
+        pill.textContent = subj === "All" ? "All subjects" : subj;
+        pill.addEventListener("click", () => {
+          state.factCat = subj;
+          factIdx = 0;
+          renderFilters();
+          fetchData();
+        });
+        filterRow.appendChild(pill);
+      });
     }
   }
 
@@ -132,19 +149,25 @@
     const total = data.total ?? items.length;
 
     if (activeTab === "movies") {
+      grid.classList.remove("single-stage");
       loadedMovies = append ? loadedMovies.concat(items) : items;
       countLine.textContent = `${total.toLocaleString()} films indexed (showing ${loadedMovies.length})`;
       renderMovies(loadedMovies);
       if (loadedMovies.length < total) loadMoreWrap.classList.remove("hidden");
     } else if (activeTab === "birds") {
+      grid.classList.remove("single-stage");
       countLine.textContent = `${total} species matched`;
       renderBirds(items);
     } else if (activeTab === "jokes") {
+      grid.classList.remove("single-stage");
       countLine.textContent = randomOne ? `Random draw from ${total.toLocaleString()} entries` : `${total.toLocaleString()} jokes & riddles`;
       renderJokes(items);
     } else if (activeTab === "facts") {
-      countLine.textContent = randomOne ? `Random fact from ${total} entries` : `${total} facts`;
-      renderFacts(items);
+      grid.classList.add("single-stage");
+      loadedFacts = items;
+      if (factIdx >= loadedFacts.length) factIdx = 0;
+      countLine.textContent = `${total} facts${state.factCat !== "All" ? ` in ${state.factCat}` : ""}`;
+      renderSingleFact();
     }
   }
 
@@ -225,20 +248,58 @@
     });
   }
 
-  function renderFacts(items) {
-    if (!items.length) {
-      grid.innerHTML = `<div class="empty-cell">No facts matched that query.</div>`;
+  function renderSingleFact() {
+    if (!loadedFacts.length) {
+      grid.innerHTML = `<div class="fact-stage"><p class="fact-quote" style="color:var(--muted);">No facts matched that filter.</p></div>`;
       return;
     }
-    grid.innerHTML = items.map((f) => `
-      <article class="card">
-        <div class="card-top">
-          <span class="card-meta">${esc(f.category)}</span>
+    const f = loadedFacts[factIdx];
+    grid.innerHTML = `
+      <article class="fact-stage">
+        <div class="fact-header">
+          <span class="fact-subject">${esc(f.category)}</span>
+          <span class="fact-counter">${factIdx + 1} / ${loadedFacts.length}</span>
         </div>
-        <p class="card-body">${esc(f.fact)}</p>
+        <p class="fact-quote">${esc(f.fact)}</p>
+        <div class="fact-actions">
+          <div class="fact-nav-group">
+            <button type="button" class="action-pill" id="fact-prev-btn">Previous</button>
+            <button type="button" class="action-pill" id="fact-next-btn">Next</button>
+          </div>
+          <button type="button" class="lucky-btn" id="fact-lucky-btn">I'm Feeling Lucky</button>
+        </div>
       </article>
-    `).join("");
+    `;
+    document.getElementById("fact-prev-btn").addEventListener("click", () => {
+      factIdx = (factIdx - 1 + loadedFacts.length) % loadedFacts.length;
+      renderSingleFact();
+    });
+    document.getElementById("fact-next-btn").addEventListener("click", () => {
+      factIdx = (factIdx + 1) % loadedFacts.length;
+      renderSingleFact();
+    });
+    document.getElementById("fact-lucky-btn").addEventListener("click", () => {
+      if (loadedFacts.length <= 1) return;
+      let next = factIdx;
+      while (next === factIdx) {
+        next = Math.floor(Math.random() * loadedFacts.length);
+      }
+      factIdx = next;
+      renderSingleFact();
+    });
   }
+
+  window.addEventListener("keydown", (e) => {
+    if (activeTab !== "facts" || !loadedFacts.length) return;
+    if (document.activeElement === searchInput) return;
+    if (e.key === "ArrowRight") {
+      factIdx = (factIdx + 1) % loadedFacts.length;
+      renderSingleFact();
+    } else if (e.key === "ArrowLeft") {
+      factIdx = (factIdx - 1 + loadedFacts.length) % loadedFacts.length;
+      renderSingleFact();
+    }
+  });
 
   function switchTab(tab) {
     activeTab = tab;

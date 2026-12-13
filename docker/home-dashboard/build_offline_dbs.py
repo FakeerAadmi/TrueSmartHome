@@ -8,6 +8,8 @@ import os
 import re
 import sqlite3
 
+from facts_seed import FACTS
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "data")
 BUILD_DIR = "/tmp/offline_build"
@@ -139,62 +141,6 @@ RIDDLES = [
     ("Why do programmers confuse Halloween and Christmas?", "Because Oct 31 == Dec 25", "Tech"),
     ("I have 64 squares, two armies, and no blood is ever shed. What am I?", "A chessboard", "Classic"),
 ]
-
-FACTS = [
-    ("Psychology & Mind", "The 'Doorway Effect' is a documented psychological phenomenon where walking through a doorway causes your brain to file away the previous room's context as an 'event boundary', making you instantly forget why you walked in."),
-    ("Psychology & Mind", "Humans are far more likely to remember an uncompleted or interrupted task than a completed one — known as the Zeigarnik Effect, discovered after a waiter remembered unpaid bills perfectly until they were settled."),
-    ("Psychology & Mind", "People tend to overestimate how much others notice their appearance or mistakes — called the Spotlight Effect. In reality, most people are too busy worrying about their own spotlight."),
-    ("Psychology & Mind", "Your brain doesn't actually replay memories like a video file; every time you recall a memory, you subtly reconstruct and re-save it, meaning your oldest memories are often memories of remembering."),
-    ("Psychology & Mind", "The 'Tetris Effect' occurs when people devote so much time to an activity (like Tetris or debugging CSS) that it begins to pattern their thoughts, mental images, and even dreams."),
-    ("Psychology & Mind", "In psychology, 'semantic satiation' is why repeating a completely normal word 30 times out loud makes it suddenly sound like alien gibberish."),
-    ("Psychology & Mind", "Cunningham's Law states that the quickest way to get the right answer on the internet isn't to ask a question — it's to confidently post the wrong answer."),
-    ("Psychology & Mind", "The 'Dunning-Kruger Effect' works both ways: genuine experts frequently underestimate how difficult their skills are for beginners, assuming what is obvious to them is obvious to everyone."),
-    ("Psychology & Mind", "Reading a physical book triggers different spatial memory cues in the brain than scrolling a screen, because your mind maps arguments to physical locations on left/right pages."),
-    ("Psychology & Mind", "Listening to music you already know and love releases dopamine slightly *before* the favourite part of the track even plays, purely from anticipation."),
-    ("Space & Physics", "One day on Venus is longer than one year on Venus: it takes 243 Earth days to rotate once on its axis, but only 225 Earth days to orbit the Sun."),
-    ("Space & Physics", "Neutron stars are so unimaginably dense that a single teaspoon of neutron star material would weigh roughly 4 billion tonnes on Earth."),
-    ("Space & Physics", "The footprints left by Apollo astronauts on the Moon will likely stay intact for millions of years because there is no wind, rain, or flowing water to erode them."),
-    ("Space & Physics", "Light from the Sun takes roughly 8 minutes and 20 seconds to reach Earth, yet a photon created in the Sun's core can take over 100,000 years just to jostle its way to the Sun's surface."),
-    ("Space & Physics", "Saturn's average density is lower than liquid water — about 0.687 grams per cubic centimetre — meaning in a hypothetical ocean big enough, Saturn would float."),
-    ("Space & Physics", "Voyager 1 is over 24 billion kilometres away and still transmits data back to Earth using a radio transmitter of only about 23 watts — roughly the power of a refrigerator lightbulb."),
-    ("Space & Physics", "There are more trees on Earth (around 3 trillion) than there are stars in the Milky Way galaxy (estimated between 100 and 400 billion)."),
-    ("Space & Physics", "Because of gravitational time dilation, astronauts aboard the ISS age a tiny fraction of a second slower — Wait: actually their orbital speed slows time more than weaker gravity speeds it up, so they age ~0.005 seconds less per 6 months."),
-    ("Nature & Biology", "Octopuses have three hearts, nine brains (one central brain plus a mini-brain in each of their eight arms), and copper-based blue blood."),
-    ("Nature & Biology", "Bananas are berries botanically, while strawberries, raspberries, and blackberries are not true berries at all."),
-    ("Nature & Biology", "Crows and ravens can recognise individual human faces, hold grudges for years, and even teach their offspring which humans are untrustworthy."),
-    ("Nature & Biology", "Sharks existed on Earth roughly 400 million years ago — making them older than both trees (350 million years) and Saturn's rings (10–100 million years)."),
-    ("Nature & Biology", "Wombat droppings are cube-shaped. Scientists found this happens because of varying elasticity in the walls of the wombat's intestines, preventing the cubes from rolling away when marking territory."),
-    ("Nature & Biology", "A blue whale's heart is roughly the size of a small hatchback car and beats so loudly it can be detected from over 3 kilometres away underwater."),
-    ("Nature & Biology", "Honey never spoils in sealed containers: archaeologists have found 3,000-year-old pots of honey in Egyptian tombs that were still perfectly edible."),
-    ("Nature & Biology", "Pigeons can be trained to distinguish between paintings by Monet and Picasso, and can even tell the difference between benign and malignant breast tissue on medical slides."),
-    ("Nature & Biology", "The Immortal Jellyfish (Turritopsis dohrnii) can revert its adult cells back into an immature polyp state when stressed or injured, effectively restarting its biological life cycle."),
-    ("Nature & Biology", "Koalas have fingerprints nearly indistinguishable from human fingerprints, even under an electron microscope."),
-    ("Tech & Computing", "The first computer 'bug' was an actual moth found trapped inside a relay of the Harvard Mark II computer in 1947; Grace Hopper's team taped it into the logbook."),
-    ("Tech & Computing", "The Apollo 11 guidance computer had just 4 KB of RAM and 72 KB of read-only rope memory — less computing power than a modern USB-C charger."),
-    ("Tech & Computing", "Git was written by Linus Torvalds in roughly 10 days in April 2005 after BitKeeper revoked Linux's free licence."),
-    ("Tech & Computing", "HTTP status code 418 ('I'm a teapot') was defined in 1998 as an April Fools' RFC (RFC 2324) for Hyper Text Coffee Pot Control Protocol and is still implemented in many libraries."),
-    ("Tech & Computing", "Oxford University is older than the Aztec Empire: teaching at Oxford began around 1096, while the Aztec Triple Alliance formed in 1428."),
-    ("Tech & Computing", "Nintendo was founded in 1889 in Kyoto — the same year the Eiffel Tower opened — originally manufacturing handmade playing cards called Hanafuda."),
-    ("Tech & Computing", "The 'Save' icon in software is still a 3.5-inch floppy disk, even though entire generations of users have never held one."),
-    ("Tech & Computing", "ASCII was designed so that uppercase and lowercase letters differ by just a single bit (bit 5, value 32), making case conversion a single bitwise XOR."),
-    ("Tech & Computing", "Python wasn't named after the snake — Guido van Rossum named it after the British comedy troupe Monty Python's Flying Circus."),
-    ("Tech & Computing", "The first webcam in history was set up at Cambridge University in 1991 solely to monitor a coffee pot so researchers wouldn't walk down the stairs to an empty jug."),
-    ("History & Culture", "Cleopatra lived closer in time to the Moon landing (1969) and the invention of the iPhone than she did to the construction of the Great Pyramid of Giza."),
-    ("History & Culture", "The shortest war in recorded history lasted between 38 and 45 minutes: the Anglo-Zanzibar War of 1896."),
-    ("History & Culture", "Ancient Romans used urine as mouthwash because its ammonia acted as a surprisingly effective bleaching and disinfecting agent."),
-    ("History & Culture", "Chainsaws were originally invented in the late 18th century by Scottish doctors as a hand-cranked medical instrument to assist in difficult childbirths (symphysiotomy)."),
-    ("History & Culture", "In Victorian Britain, 'door knocker-uppers' were paid to tap on bedroom windows with long bamboo poles to wake factory workers up before alarm clocks were affordable."),
-    ("History & Culture", "During World War II, the British Air Ministry spread rumours that eating carrots gave pilots night vision — purely to conceal the newly invented airborne radar from German intelligence."),
-    ("History & Culture", "A single day on Mercury (sunrise to sunrise) takes 176 Earth days — twice as long as Mercury's entire 88-day year."),
-    ("India & Geography", "India's Lonar Lake in Maharashtra is the only known hyper-velocity impact crater in basaltic rock on Earth, formed by a meteorite roughly 50,000 years ago."),
-    ("India & Geography", "The Western Ghats (Sahyadri range) are older than the Himalayas and are recognised as one of the world's top eight biodiversity hotspots."),
-    ("India & Geography", "Cherrapunji and Mawsynram in Meghalaya receive so much monsoon rain that villagers grow living root bridges by guiding aerial roots of rubber fig trees across rivers over decades."),
-    ("India & Geography", "Chess originated in northern India around the 6th century CE as 'Chaturanga' — representing the four divisions of the military: infantry, cavalry, elephants, and chariots."),
-    ("India & Geography", "The Indian railway network employs over 1.2 million people and carries roughly 23 million passengers a day — nearly the entire population of Australia."),
-    ("India & Geography", "Shampooing as a concept and word comes from the Hindi word 'chāmpo' (to press/knead/massage), introduced to Britain in the 18th century by Sake Dean Mahomed."),
-    ("India & Geography", "Every 12 years, the Neelakurinji flower (Strobilanthes kunthiana) blooms simultaneously across the Western Ghats, carpeting entire hills in vivid purplish-blue."),
-]
-
 
 def clean_text(s):
     if not s:

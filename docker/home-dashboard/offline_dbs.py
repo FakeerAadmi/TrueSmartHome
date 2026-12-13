@@ -108,7 +108,7 @@ def query_jokes(data_dir, q="", kind="", category="", random_one=False, limit=30
         conn.close()
 
 
-def query_facts(data_dir, q="", category="", random_one=False, limit=40):
+def query_facts(data_dir, q="", category="", random_one=False, limit=1000):
     conn = _connect(data_dir)
     if not conn:
         return {"items": [], "total": 0}

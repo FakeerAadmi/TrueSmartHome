@@ -318,3 +318,91 @@ h1 {
 }
 
 .hidden { display: none !important; }
+
+/* Single-card Did You Know stage */
+.results-grid.single-stage {
+  display: block;
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.fact-stage {
+  max-width: 720px;
+  margin: 8px auto 0;
+  background: var(--glass);
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  padding: 32px 34px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.fact-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fact-subject {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid var(--hairline);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.fact-counter {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fact-quote {
+  font-size: clamp(1.12rem, 2.2vw, 1.34rem);
+  line-height: 1.58;
+  color: var(--text);
+  font-weight: 400;
+  min-height: 84px;
+}
+
+.fact-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.fact-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lucky-btn {
+  border: 0;
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: opacity 150ms ease, transform 120ms ease;
+}
+.lucky-btn:hover { opacity: 0.9; }
+.lucky-btn:active { transform: scale(0.98); }
+
+@media (max-width: 600px) {
+  .fact-stage { padding: 24px 20px 20px; }
+}
