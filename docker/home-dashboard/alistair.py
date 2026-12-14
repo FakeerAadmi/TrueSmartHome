@@ -280,6 +280,8 @@ def detect_identity(user_agent="", device_hint=""):
     ua = (user_agent or "").lower()
     hint = (device_hint or "").lower()
     combined = f"{hint} {ua}"
+    if "kiosk" in combined or "wall" in combined or "console" in combined or "iphone 11" in combined:
+        return "Shreyas", "Wall Console"
     if "iphone" in combined:
         return "Shravani", "iPhone 16"
     if "pixel 8a" in combined or "pixel" in combined:

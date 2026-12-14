@@ -160,7 +160,9 @@ async function loadAlistair() {
   showTypingDots();
   try {
     const [res] = await Promise.all([
-      fetch("/api/alistair"),
+      fetch("/api/alistair", {
+        headers: isKioskMode() ? { "X-Alistair-Device": "Wall Console" } : {},
+      }),
       sleep(420),
     ]);
     if (!res.ok || runId !== _typeRunId) return;
