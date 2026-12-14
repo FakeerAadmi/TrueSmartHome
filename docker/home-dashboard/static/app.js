@@ -13,6 +13,7 @@ const PRIMARY_APPS = {
   facts: { name: "Did You Know", desc: "Curated offline trivia" },
   map: { name: "Offline Map", desc: "Nashik & regional atlas" },
   vault: { name: "Family Vault", desc: "Encrypted multi-user passwords" },
+  collections: { name: "FMHY & Guides", desc: "FMHY, Awesome lists & CLI cheats" },
 };
 
 const FOOTER_IDS = ["ha", "print", "cam", "nvr", "docs", "dns", "status", "metrics", "docker"];
@@ -70,6 +71,7 @@ const ICONS = {
   facts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>`,
   map: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
   vault: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  collections: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>`,
 };
 
 let lastOverview = null;

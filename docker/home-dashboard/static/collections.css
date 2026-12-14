@@ -1,0 +1,103 @@
+.sub-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.sub-bar.hidden {
+  display: none;
+}
+
+.sub-pill {
+  border: 1px solid var(--hairline);
+  background: var(--glass);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sub-pill.active,
+.sub-pill:hover {
+  color: var(--text);
+  border-color: var(--accent, currentColor);
+  background: var(--glass-strong, var(--glass));
+}
+
+.doc-panel {
+  padding: 1.5rem 1.75rem;
+}
+
+.doc-body {
+  line-height: 1.65;
+  font-size: 0.94rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.doc-body h2, .doc-body h3, .doc-body h4 {
+  margin: 1.5rem 0 0.65rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.doc-body h2:first-child, .doc-body h3:first-child {
+  margin-top: 0;
+}
+
+.doc-body ul {
+  margin: 0.35rem 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.doc-body li {
+  margin: 0.32rem 0;
+}
+
+.doc-body a {
+  color: var(--accent, #5ac8fa);
+  text-decoration: none;
+}
+
+.doc-body a:hover {
+  text-decoration: underline;
+}
+
+.doc-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  padding: 0.12rem 0.35rem;
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.doc-body pre {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  overflow-x: auto;
+}
+
+.doc-body pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.search-hit {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--hairline);
+  cursor: pointer;
+}
+
+.search-hit:last-child {
+  border-bottom: 0;
+}
+
+.search-hit-label {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}

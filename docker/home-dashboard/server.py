@@ -13,6 +13,7 @@ import urllib.error
 import urllib.request
 
 import alistair
+import collections_store
 import offline_dbs
 import theme_proxy
 import vault_store
@@ -144,6 +145,7 @@ SERVICES = [
     {"id": "facts", "name": "Did You Know", "sub": "home.pi.local/almanac", "url": "/almanac.html#facts", "probe": "http://127.0.0.1:3000/api/health", "category": "offline"},
     {"id": "map", "name": "Offline Map", "sub": "map.home.pi.local", "url": "http://map.home.pi.local", "probe": "http://127.0.0.1:3000/map.html", "category": "offline"},
     {"id": "vault", "name": "Family Vault", "sub": "vault.home.pi.local", "url": "http://vault.home.pi.local", "probe": "http://127.0.0.1:3000/vault.html", "category": "offline"},
+    {"id": "collections", "name": "FMHY & Guides", "sub": "home.pi.local/collections", "url": "/collections.html", "probe": "http://127.0.0.1:3000/collections.html", "category": "offline"},
     {"id": "print", "name": "3D Printer", "sub": "print.home.pi.local", "url": "http://print.home.pi.local", "probe": "http://octoprint:80/", "category": "infra"},
     {"id": "cam", "name": "Cameras", "sub": "cam.home.pi.local", "url": "http://cam.home.pi.local", "probe": "http://192.168.10.100:1984/api/streams", "category": "infra"},
     {"id": "nvr", "name": "Frigate NVR", "sub": "nvr.home.pi.local", "url": "http://nvr.home.pi.local", "probe": "http://192.168.10.67:5000/api/stats", "category": "infra"},
@@ -439,6 +441,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 ))
             return self.send_json(404, {"error": "Unknown almanac endpoint"})
 
+        if path.startswith("/api/collections/"):
+            from urllib.parse import parse_qs
+            qs = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+            arg = lambda k, d="": (qs.get(k, [d])[0] or d).strip()
+            ep = path[len("/api/collections/"):]
+            if ep == "list":
+                return self.send_json(200, {"collections": collections_store.list_collections()})
+            if ep == "doc":
+                doc = collections_store.get_doc(arg("col", "fmhy"), arg("doc", "beginners-guide"))
+                return self.send_json(200 if doc else 404, doc or {"error": "Not found"})
+            if ep == "search":
+                return self.send_json(200, {"hits": collections_store.search_collections(arg("q"))})
+            return self.send_json(404, {"error": "Unknown collections endpoint"})
+
         if path == "/api/search":
             from urllib.parse import parse_qs, quote
             qs = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
@@ -467,6 +483,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "facts": "did you know trivia facts science psychology",
                 "map": "map atlas nashik maharashtra india offline navigation",
                 "vault": "password manager vault logins credentials security",
+                "collections": "fmhy freemediaheckyeah awesome selfhosted privacy tldr guides links",
                 "print": "3d printer anycubic kobra neo octoprint print",
                 "cam": "cctv cameras dahua xvr security stream live",
                 "tools": "it-tools converters encoders utilities",
