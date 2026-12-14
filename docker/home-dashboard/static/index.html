@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Home" />
   <meta name="color-scheme" content="dark light" />
   <title>Home</title>
   <link rel="stylesheet" href="/styles.css" />
@@ -90,6 +93,15 @@
       </div>
     </form>
   </dialog>
+
+  <div id="app-sheet" class="app-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-bar">
+      <button type="button" class="soft-btn" id="sheet-close-btn">Close</button>
+      <span class="sheet-title" id="sheet-title"></span>
+      <a class="soft-btn" id="sheet-ext-link" href="#" target="_blank" rel="noopener">Open</a>
+    </div>
+    <iframe id="sheet-frame" class="sheet-frame" title="Embedded view"></iframe>
+  </div>
 
   <script src="/app.js" defer></script>
 </body>

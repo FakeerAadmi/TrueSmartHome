@@ -17,6 +17,44 @@ const PRIMARY_APPS = {
 
 const FOOTER_IDS = ["ha", "print", "cam", "nvr", "docs", "dns", "status", "metrics", "docker"];
 
+function isKioskMode() {
+  const p = new URLSearchParams(window.location.search).get("kiosk");
+  if (p === "1") localStorage.setItem("home_kiosk", "1");
+  if (p === "0") localStorage.removeItem("home_kiosk");
+  return p === "1" || localStorage.getItem("home_kiosk") === "1";
+}
+
+function shouldUseSheet() {
+  return (
+    window.navigator.standalone === true ||
+    window.matchMedia("(display-mode: standalone)").matches ||
+    isKioskMode() ||
+    window.innerWidth <= 960
+  );
+}
+
+function openSheet(title, url) {
+  const sheet = document.getElementById("app-sheet");
+  const frame = document.getElementById("sheet-frame");
+  const ttl = document.getElementById("sheet-title");
+  const ext = document.getElementById("sheet-ext-link");
+  if (!sheet || !frame) return;
+  ttl.textContent = title || "";
+  ext.href = url;
+  frame.src = url;
+  sheet.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeSheet() {
+  const sheet = document.getElementById("app-sheet");
+  const frame = document.getElementById("sheet-frame");
+  if (!sheet || !frame) return;
+  sheet.classList.add("hidden");
+  frame.src = "about:blank";
+  document.body.style.overflow = "";
+}
+
 const ICONS = {
   wiki: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,
   read: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
@@ -159,7 +197,13 @@ function renderApps(data) {
     a.href = svc.url;
     a.target = "_blank";
     a.rel = "noopener";
-    a.addEventListener("click", () => trackEvent("click", id));
+    a.addEventListener("click", (e) => {
+      trackEvent("click", id);
+      if (shouldUseSheet()) {
+        e.preventDefault();
+        openSheet(meta.name, svc.url);
+      }
+    });
     a.innerHTML = `
       <div class="app-icon" aria-hidden="true">${ICONS[id] || ICONS.tools}</div>
       <div class="app-text">
@@ -179,9 +223,14 @@ function renderApps(data) {
     a.href = svc.url;
     a.target = "_blank";
     a.rel = "noopener";
-    a.addEventListener("click", () => trackEvent("click", id));
     a.textContent = svc.name;
-    a.addEventListener("click", () => trackEvent("click", id));
+    a.addEventListener("click", (e) => {
+      trackEvent("click", id);
+      if (shouldUseSheet()) {
+        e.preventDefault();
+        openSheet(svc.name, svc.url);
+      }
+    });
     footer.appendChild(a);
   }
 }
@@ -470,6 +519,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       status.className = "form-status err";
       status.textContent = data.error || "Could not connect.";
     }
+  });
+
+  if (isKioskMode()) document.body.classList.add("kiosk-mode");
+  const sheetClose = document.getElementById("sheet-close-btn");
+  if (sheetClose) sheetClose.addEventListener("click", closeSheet);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeSheet();
   });
 
   trackEvent("visit");
