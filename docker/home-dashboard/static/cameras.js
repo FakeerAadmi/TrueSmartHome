@@ -11,7 +11,7 @@
 
   const onTs = window.location.hostname === "100.83.26.115" || window.location.hostname === "pi" || window.location.hostname.endsWith(".ts.net");
   document.getElementById("home-back").href = onTs ? "http://100.83.26.115:3000" : "http://home.pi.local";
-  const go2rtcBase = onTs ? "http://100.83.26.115:1984" : "http://192.168.10.100:1984";
+  const go2rtcBase = onTs ? "http://100.83.26.115:1984" : "http://192.168.10.101:1984";
 
   let hd = true;
   const CAMS = [

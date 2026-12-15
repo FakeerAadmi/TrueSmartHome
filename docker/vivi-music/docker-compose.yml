@@ -9,7 +9,7 @@ services:
       - "4536:4536"
     environment:
       - PORT=4536
-      - NAVIDROME_URL=http://192.168.10.100:4533
+      - NAVIDROME_URL=http://192.168.10.101:4533
     volumes:
       - /mnt/faststorage/appdata/vivi-music:/app
     networks:

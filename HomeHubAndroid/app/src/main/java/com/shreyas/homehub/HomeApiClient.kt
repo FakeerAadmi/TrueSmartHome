@@ -59,7 +59,7 @@ object HomeApiClient {
 
   private val candidates = listOf(
     "http://home.pi.local",
-    "http://192.168.10.100:3000",
+    "http://192.168.10.101:3000",
     "http://100.83.26.115:3000",
   )
 

@@ -39,6 +39,7 @@ Appdata lives under `/mnt/faststorage/appdata/` and bulk offline media under `/m
   - Cloned to `/mnt/storage/offline-internet/collections/` (`fmhy`, `awesome-selfhosted`, `awesome-privacy`, `awesome`, `tldr`).
 - **`go2rtc` (`:1984`, `:8554`):** Pulls `cam1`/`cam1_hd` (Side Wall) and `cam2`/`cam2_hd` (Main Gate & Yard) from `192.168.10.91:554`.
 - **OctoPrint (`print.home.pi.local`, `:5006`):** Connected to **Anycubic Kobra 2 Neo** (bed mesh probed at `60 °C` and saved via `M500`).
+- **Music PWA (`:4535`):** Source in `music-pwa/` (`server.py` + `static/`), providing a Navidrome `/rest/*` proxy and cross-device playback sync (`/api/sync`, `/api/command`).
 - **Other Pi services:** Kiwix (`wiki`), Kavita (`read`), BentoPDF (`pdf`), Immich/Noodle (`photos`), Navidrome (`music`), Vivi Music, Paperless (`docs`), Uptime Kuma (`status`), Beszel (`metrics`), Portainer (`docker`), IT-Tools (`tools`), CyberChef (`chef`), Excalidraw (`draw`).
 
 ---

@@ -23,7 +23,7 @@ switch:
   - platform: wake_on_lan
     name: "Lenovo L340 Gaming PC"
     mac: "98:fa:9b:15:76:30"
-    host: "192.168.10.29"
+    host: "192.168.10.67"
 
 # Clean Room-by-Room and Whole House Switches (Exposed to Apple HomeKit & Google Home)
 template:

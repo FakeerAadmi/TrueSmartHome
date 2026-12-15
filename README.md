@@ -39,7 +39,7 @@ The Raspberry Pi handles storage, DNS, Caddy, Home Assistant, and lightweight co
 ### 4. `HomeHubAndroid` — Native Android App & Widgets
 Located in [`HomeHubAndroid/`](HomeHubAndroid/), built in Kotlin + Jetpack Compose:
 - Matches the web dashboard's neutral `#0e0e10` / `#f5f5f7` frosted aesthetic and `FontFamily.Serif` typography.
-- Automatically resolves `home.pi.local` → `192.168.10.100:3000` → Tailscale fallback (`100.83.26.115:3000`).
+- Automatically resolves `home.pi.local` → `192.168.10.101:3000` → Tailscale fallback (`100.83.26.115:3000`).
 - Built-in WebView with a frosted `← Home` bar for opening any `*.home.pi.local` app seamlessly.
 - **Two Home Screen Widgets:**
   1. **Alistair & Home Controls (`4×2`)**: Live Alistair remark + one-tap AC toggle, Dreame clean, and Lenovo Wake.

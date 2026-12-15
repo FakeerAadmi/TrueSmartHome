@@ -723,7 +723,7 @@
                 {
                   "type": "markdown",
                   "title": "System Overview",
-                  "content": "- **Host:** `192.168.10.29` (`98:fa:9b:15:76:30`)\n- **Sunshine Server:** Active (Moonlight streaming ready)\n- **HASS.Agent v2.2.1:** Installed on Windows\n\nOnce you sign into HASS.Agent on the Lenovo with your HA URL and token, CPU/GPU temps, RAM load, active game/app, and remote Sleep/Lock commands will populate here."
+                  "content": "- **Host:** `192.168.10.67` (`98:fa:9b:15:76:30`)\n- **Sunshine Server:** Active (Moonlight streaming ready)\n- **HASS.Agent v2.2.1:** Installed on Windows\n\nOnce you sign into HASS.Agent on the Lenovo with your HA URL and token, CPU/GPU temps, RAM load, active game/app, and remote Sleep/Lock commands will populate here."
                 }
               ]
             }

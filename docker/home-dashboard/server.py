@@ -128,7 +128,7 @@ STATIC_DIR = os.environ.get("STATIC_DIR", "/app/static")
 DATA_DIR = os.environ.get("DATA_DIR", "/data")
 CONFIG_PATH = os.path.join(DATA_DIR, "ha_config.json")
 ZIM_DIR = os.environ.get("ZIM_DIR", "/zims")
-DEFAULT_HA_URL = os.environ.get("HA_URL", "http://192.168.10.100:8123")
+DEFAULT_HA_URL = os.environ.get("HA_URL", "http://192.168.10.101:8123")
 OCTO_URL = os.environ.get("OCTO_URL", "http://octoprint:80")
 OCTO_KEY = os.environ.get("OCTO_KEY", "V2VkDOIul0FD5VvP7R2zB0mjLo7sMunwpqPoktwsoMg")
 
@@ -147,13 +147,14 @@ SERVICES = [
     {"id": "vault", "name": "Family Vault", "sub": "vault.home.pi.local", "url": "http://vault.home.pi.local", "probe": "http://127.0.0.1:3000/vault.html", "category": "offline"},
     {"id": "collections", "name": "FMHY & Guides", "sub": "home.pi.local/collections", "url": "/collections.html", "probe": "http://127.0.0.1:3000/collections.html", "category": "offline"},
     {"id": "print", "name": "3D Printer", "sub": "print.home.pi.local", "url": "http://print.home.pi.local", "probe": "http://octoprint:80/", "category": "infra"},
-    {"id": "cam", "name": "Cameras", "sub": "cam.home.pi.local", "url": "http://cam.home.pi.local", "probe": "http://192.168.10.100:1984/api/streams", "category": "infra"},
+    {"id": "cam", "name": "Cameras", "sub": "cam.home.pi.local", "url": "http://cam.home.pi.local", "probe": "http://192.168.10.101:1984/api/streams", "category": "infra"},
     {"id": "nvr", "name": "Frigate NVR", "sub": "nvr.home.pi.local", "url": "http://nvr.home.pi.local", "probe": "http://192.168.10.67:5000/api/stats", "category": "infra"},
     {"id": "photos", "name": "Noodle Gallery", "sub": "photos.home.pi.local", "url": "http://photos.home.pi.local", "probe": "http://gallery-server:2283/api/server/ping", "category": "media"},
-    {"id": "music", "name": "Navidrome Music", "sub": "music.home.pi.local", "url": "http://music.home.pi.local", "probe": "http://192.168.10.100:4533/ping", "category": "media"},
-    {"id": "ha", "name": "Home Assistant", "sub": "ha.home.pi.local", "url": "http://ha.home.pi.local", "probe": "http://192.168.10.100:8123/", "category": "infra"},
+    {"id": "music", "name": "Navidrome Music", "sub": "music.home.pi.local", "url": "http://music.home.pi.local", "probe": "http://192.168.10.101:4533/ping", "category": "media"},
+    {"id": "music_pwa", "name": "Music PWA", "sub": "192.168.10.101:4535", "url": "http://192.168.10.101:4535", "probe": "http://192.168.10.101:4535/api/sync", "category": "media"},
+    {"id": "ha", "name": "Home Assistant", "sub": "ha.home.pi.local", "url": "http://ha.home.pi.local", "probe": "http://192.168.10.101:8123/", "category": "infra"},
     {"id": "docs", "name": "Paperless Archive", "sub": "docs.home.pi.local", "url": "http://docs.home.pi.local", "probe": "http://paperless:8000/", "category": "infra"},
-    {"id": "dns", "name": "AdGuard DNS", "sub": "dns.home.pi.local", "url": "http://dns.home.pi.local", "probe": "http://192.168.10.100:3006/", "category": "infra"},
+    {"id": "dns", "name": "AdGuard DNS", "sub": "dns.home.pi.local", "url": "http://dns.home.pi.local", "probe": "http://192.168.10.101:3006/", "category": "infra"},
     {"id": "status", "name": "Uptime Kuma", "sub": "status.home.pi.local", "url": "http://status.home.pi.local", "probe": "http://uptime-kuma:3001/", "category": "infra"},
     {"id": "metrics", "name": "Beszel Metrics", "sub": "metrics.home.pi.local", "url": "http://metrics.home.pi.local", "probe": "http://beszel:8090/", "category": "infra"},
     {"id": "docker", "name": "Portainer", "sub": "docker.home.pi.local", "url": "http://docker.home.pi.local", "probe": "http://portainer:9000/", "category": "infra"},
@@ -168,6 +169,7 @@ TAILSCALE_PORTS = {
     "draw": 8089,
     "photos": 2284,
     "music": 4533,
+    "music_pwa": 4535,
     "ha": 8123,
     "print": 5006,
     "docker": 9000,

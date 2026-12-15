@@ -7,7 +7,7 @@ import { ytmApiPlugin } from './dist-server/ytmMiddleware.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, 'dist');
 const PORT = Number(process.env.PORT || 4535);
-const NAVIDROME_URL = (process.env.NAVIDROME_URL || 'http://192.168.10.100:4533').replace(/\/+$/, '');
+const NAVIDROME_URL = (process.env.NAVIDROME_URL || 'http://192.168.10.101:4533').replace(/\/+$/, '');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',

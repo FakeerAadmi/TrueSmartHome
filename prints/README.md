@@ -4,7 +4,7 @@ Central directory for 3D-printed smart home & room projects, slicer profiles, an
 
 ## Printer & Setup
 * **Printer:** Anycubic Kobra 2 Neo (`220 × 220 × 250 mm`, `0.4 mm` nozzle, direct-drive, PEI bed)
-* **Control:** OctoPrint at `http://print.home.pi.local` (`192.168.10.100:5006`)
+* **Control:** OctoPrint at `http://print.home.pi.local` (`192.168.10.101:5006`)
 * **Slicer:** PrusaSlicer (active profiles live in `~/Library/Application Support/PrusaSlicer/`; backups are versioned in `profiles/prusaslicer/`)
 
 ## Structure

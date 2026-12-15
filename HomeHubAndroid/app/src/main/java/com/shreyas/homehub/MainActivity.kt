@@ -817,7 +817,7 @@ private fun HaConnectDialog(
   onDismiss: () -> Unit,
   onConnected: () -> Unit,
 ) {
-  var url by remember { mutableStateOf("http://192.168.10.100:8123") }
+  var url by remember { mutableStateOf("http://192.168.10.101:8123") }
   var token by remember { mutableStateOf("") }
   var status by remember { mutableStateOf("") }
   val scope = rememberCoroutineScope()

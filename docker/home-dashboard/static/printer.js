@@ -11,11 +11,20 @@
 
   const onTs = window.location.hostname === "100.83.26.115" || window.location.hostname === "pi" || window.location.hostname.endsWith(".ts.net");
   document.getElementById("home-back").href = onTs ? "http://100.83.26.115:3000" : "http://home.pi.local";
-  document.getElementById("classic-link").href = onTs ? "http://100.83.26.115:5006" : "http://192.168.10.100:5006";
+  document.getElementById("classic-link").href = onTs ? "http://100.83.26.115:5006" : "http://192.168.10.101:5006";
 
   let stepMm = 10;
   let isPrinting = false;
   let isPaused = false;
+  let nozzleActual = 0;
+  const MIN_EXTRUDE_TEMP = 170;
+
+  function setExtStatus(msg, isWarn = false) {
+    const el = document.getElementById("ext-status");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.classList.toggle("is-warn", Boolean(isWarn && msg));
+  }
 
   function fmtSec(s) {
     if (s == null || !Number.isFinite(s)) return "—";
@@ -34,6 +43,15 @@
     }
     const res = await fetch(`/api/octo${path}`, opts);
     if (res.status === 204) return {};
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      try {
+        const parsed = JSON.parse(txt);
+        return { error: parsed.error || parsed.message || `HTTP ${res.status}` };
+      } catch {
+        return { error: txt || `HTTP ${res.status}` };
+      }
+    }
     return res.json().catch(() => ({}));
   }
 
@@ -55,8 +73,18 @@
 
       const t0 = printer.temperature?.tool0;
       const bed = printer.temperature?.bed;
+      nozzleActual = t0 ? Number(t0.actual) || 0 : 0;
       document.getElementById("nozzle-temp").textContent = t0 ? `${t0.actual.toFixed(1)} / ${t0.target}°C` : "— °C";
       document.getElementById("bed-temp").textContent = bed ? `${bed.actual.toFixed(1)} / ${bed.target}°C` : "— °C";
+
+      const isCold = nozzleActual < MIN_EXTRUDE_TEMP;
+      const coldHint = isCold ? `Requires nozzle ≥${MIN_EXTRUDE_TEMP}°C` : "";
+      document.getElementById("btn-extrude").title = coldHint;
+      document.getElementById("btn-retract").title = coldHint;
+      const extEl = document.getElementById("ext-status");
+      if (!isCold && extEl?.classList.contains("is-warn") && extEl.textContent.includes("Marlin cold-extrusion")) {
+        setExtStatus("");
+      }
 
       const flags = printer.state.flags || {};
       isPrinting = Boolean(flags.printing);
@@ -171,15 +199,27 @@
     });
   });
 
+  async function runExtrude(amount) {
+    if (nozzleActual < MIN_EXTRUDE_TEMP) {
+      setExtStatus(
+        `Nozzle is ${nozzleActual.toFixed(0)}°C — heat to ≥${MIN_EXTRUDE_TEMP}°C before extruding or retracting (Marlin cold-extrusion protection).`,
+        true,
+      );
+      return;
+    }
+    const res = await octo("/printer/tool", "POST", { command: "extrude", amount });
+    if (res && res.error) {
+      setExtStatus(`Extruder error: ${res.error}`, true);
+    } else {
+      setExtStatus(amount > 0 ? `Extruded ${amount}mm.` : `Retracted ${Math.abs(amount)}mm.`, false);
+    }
+  }
+
   document.getElementById("btn-home").addEventListener("click", () =>
     octo("/printer/printhead", "POST", { command: "home", axes: ["x", "y", "z"] }),
   );
-  document.getElementById("btn-extrude").addEventListener("click", () =>
-    octo("/printer/tool", "POST", { command: "extrude", amount: 10 }),
-  );
-  document.getElementById("btn-retract").addEventListener("click", () =>
-    octo("/printer/tool", "POST", { command: "extrude", amount: -10 }),
-  );
+  document.getElementById("btn-extrude").addEventListener("click", () => runExtrude(10));
+  document.getElementById("btn-retract").addEventListener("click", () => runExtrude(-10));
   document.getElementById("btn-motors").addEventListener("click", () =>
     octo("/printer/command", "POST", { command: "M84" }),
   );
