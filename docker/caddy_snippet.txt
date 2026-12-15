@@ -1,0 +1,10 @@
+# Add this block to your Caddyfile on the Pi:
+
+ha.pi.local {
+    reverse_proxy 127.0.0.1:8123 {
+        header_up Host {host}
+        header_up X-Real-IP {remote}
+        header_up Upgrade {>Upgrade}
+        header_up Connection {>Connection}
+    }
+}

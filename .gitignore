@@ -23,3 +23,5 @@ docker/vivi-music/dist-server/
 docker/home-dashboard/data/*.db
 docker/home-dashboard/data/*.mbtiles
 docker/home-dashboard/static/bird_imgs/
+TrueMusicAndroid/
+.kotlin/

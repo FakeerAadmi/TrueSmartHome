@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # Home Assistant Core
+  # Note: network_mode: host is required for HomeKit, mDNS, and local UPnP/DLNA discovery
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    environment:
+      - TZ=Asia/Kolkata
+    volumes:
+      - /home/pi/homeassistant/config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+
+  # Mosquitto MQTT Broker (for local sensors, AQI monitor & custom IoT)
+  mosquitto:
+    container_name: mosquitto
+    image: eclipse-mosquitto:latest
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    environment:
+      - TZ=Asia/Kolkata
+    volumes:
+      - /home/pi/mosquitto/config:/mosquitto/config
+      - /home/pi/mosquitto/data:/mosquitto/data
+      - /home/pi/mosquitto/log:/mosquitto/log
